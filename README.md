@@ -118,3 +118,9 @@ Khi WordPress nguồn chạy tại `sobi-packaging.test`, dùng `python tools/ex
 Tiểu sử trên trang hồ sơ dùng toàn bộ chiều rộng bên trong khung, với khoảng đệm co giãn theo màn hình. Breadcrumb hiển thị **Trang chủ / Đội ngũ / Sơn Nguyễn**. Mục **Đội ngũ** dẫn về danh sách nhân sự trong bản demo. [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)
 
 Trang hồ sơ lấy CSS từ `assets/theme/sobi.css`. Công cụ `tools/export_demo.py` chuyển đường dẫn trong breadcrumb từ WordPress sang URL tương đối của bản HTML.
+
+## Đồng bộ ảnh đại diện nhân sự
+
+Sau khi lưu ảnh đại diện trong WordPress, mở Laragon và chạy `python tools/export_demo.py --sync-team` tại thư mục repo demo. Lệnh xuất lại trang Đội ngũ và các hồ sơ đang hiển thị, tải ảnh công khai cùng các kích thước trong `srcset` vào `assets/media/` và tạo URL tương đối. Mã phiên bản của từng ảnh thay đổi theo nội dung tệp, kể cả khi ảnh mới dùng cùng tên.
+
+Đưa HTML, ảnh và `docs/content-manifest.json` đã cập nhật lên nhánh `main` để GitHub Pages triển khai. Chế độ `--sync-blog-editorial` cũng dùng cùng quy trình xuất nhân sự. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)

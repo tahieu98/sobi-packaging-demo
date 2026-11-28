@@ -8,6 +8,8 @@ from urllib.parse import urlsplit, urljoin, unquote, quote, parse_qs, urlencode
 from urllib.request import urlopen
 from urllib.error import HTTPError
 from concurrent.futures import ThreadPoolExecutor
+from functools import cache
+from tempfile import NamedTemporaryFile
 from bs4 import BeautifulSoup
 import json, re, shutil, posixpath, datetime, hashlib, argparse
 
@@ -17,7 +19,8 @@ export_mode.add_argument('--only', action='append', default=[], help='Export thi
 export_mode.add_argument('--contacts-only', action='store_true', help='Refresh shared contact blocks from the public WordPress homepage.')
 export_mode.add_argument('--sync-catalogue', action='store_true', help='Refresh the public catalogue, products and category navigation.')
 export_mode.add_argument('--sync-audit', action='store_true', help='Refresh the shared layout, homepage and public quote form hints.')
-export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh published article markup and the assets used by the article editorials.')
+export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh Blog articles, category editorials and team pages.')
+export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
 parser.add_argument('--catalogue-routes', type=Path, help='Route manifest emitted by order-40-catalogue.php export.')
 args = parser.parse_args()
 route_manifest = json.loads(args.catalogue_routes.read_text(encoding='utf-8-sig')) if args.catalogue_routes else None
@@ -117,6 +120,27 @@ def relative_root(path):
     if path=='404.html' or not path:return './'
     return '../'*len(path.strip('/').split('/'))
 
+@cache
+def refresh_upload(suffix):
+    media_dir = OUT / 'assets/media'
+    target = (media_dir / suffix).resolve()
+    if not target.is_relative_to(media_dir.resolve()) or '\\' in suffix or '..' in suffix.split('/'):
+        raise ValueError(f'Invalid upload path: {suffix}')
+    content = fetch_bytes(SITE + 'wp-content/uploads/' + quote(suffix, safe='/.-_'))
+    target.parent.mkdir(parents=True, exist_ok=True)
+    if not target.is_file() or target.read_bytes() != content:
+        staged = None
+        try:
+            with NamedTemporaryFile(dir=target.parent, delete=False) as temporary:
+                staged = Path(temporary.name)
+                temporary.write(content)
+            staged.replace(target)
+        finally:
+            if staged is not None:
+                staged.unlink(missing_ok=True)
+    return hashlib.sha256(content).hexdigest()[:12]
+
+
 def local_asset(url):
     parts=urlsplit(url)
     path=unquote(parts.path)
@@ -131,7 +155,7 @@ def local_asset(url):
             target.parent.mkdir(parents=True,exist_ok=True)
             if source.is_file():
                 shutil.copyfile(source,target)
-            elif args.sync_audit or args.sync_catalogue or args.sync_blog_editorial:
+            elif args.sync_audit or args.sync_catalogue or args.sync_blog_editorial or args.sync_team:
                 target.write_bytes(fetch_bytes(SITE+'wp-content/uploads/'+quote(suffix,safe='/.-_')))
             else:
                 raise RuntimeError(f'Missing public media: {suffix}')
@@ -139,14 +163,18 @@ def local_asset(url):
         return 'assets/media/'+suffix
     return None
 
-def rewrite_url(url,path='',template=False):
+def rewrite_url(url,path='',template=False, *, refresh_uploads=False):
     if not url or url.startswith(('#','mailto:','tel:','data:')): return url
     if url.startswith('/') and not url.startswith('//'):
         url = SITE + url.lstrip('/').removeprefix('sobi-packaging/')
     prefix=MARKER if template else relative_root(path)
+    parts=urlsplit(url)
+    if refresh_uploads and parts.netloc == urlsplit(SITE).netloc:
+        upload = unquote(parts.path).partition('/wp-content/uploads/')[2]
+        if upload:
+            return prefix + 'assets/media/' + quote(upload, safe='/.-_') + '?v=' + refresh_upload(upload)
     asset=local_asset(url)
     if asset:return prefix+quote(asset,safe='/.-_')
-    parts=urlsplit(url)
     if parts.netloc!=urlsplit(SITE).netloc:return url
     if not parts.path.startswith(urlsplit(SITE).path):return url
     dest=route(url);query=parts.query
@@ -178,23 +206,26 @@ def rewrite_url(url,path='',template=False):
     if parts.fragment:result+='#'+parts.fragment
     return result
 
-def rewrite_tree(tree,path='',template=False):
+def rewrite_tree(tree,path='',template=False, *, refresh_uploads=False):
+    def rewrite(url):
+        return rewrite_url(url, path, template, refresh_uploads=refresh_uploads)
+
     tags = tree.find_all(True)
     if not isinstance(tree, BeautifulSoup):
         tags.insert(0, tree)
     for tag in tags:
         for attr in ['href','src','poster','action','data-video-src','data-copy-url','data-sobi-native-share']:
-            if tag.has_attr(attr):tag[attr]=rewrite_url(tag[attr],path,template)
+            if tag.has_attr(attr):tag[attr]=rewrite(tag[attr])
         if tag.has_attr('srcset'):
             pieces=[]
             for entry in tag['srcset'].split(','):
                 p=entry.strip().split()
-                if p:pieces.append(rewrite_url(p[0],path,template)+(' '+p[1] if len(p)>1 else ''))
+                if p:pieces.append(rewrite(p[0])+(' '+p[1] if len(p)>1 else ''))
             tag['srcset']=', '.join(pieces)
         if tag.has_attr('style'):
-            tag['style']=re.sub(r'url\([\'\"]?(.*?)[\'\"]?\)',lambda m:'url("'+rewrite_url(m.group(1),path,template)+'")',tag['style'])
+            tag['style']=re.sub(r'url\([\'\"]?(.*?)[\'\"]?\)',lambda m:'url("'+rewrite(m.group(1))+'")',tag['style'])
     for style in tree.find_all('style'):
-        style.string=re.sub(r'url\([\'\"]?(.*?)[\'\"]?\)',lambda m:'url("'+rewrite_url(m.group(1),path,template)+'")',style.get_text())
+        style.string=re.sub(r'url\([\'\"]?(.*?)[\'\"]?\)',lambda m:'url("'+rewrite(m.group(1))+'")',style.get_text())
     return tree
 
 
@@ -332,7 +363,7 @@ def team_page(snapshot, path):
                     link.find_parent('article', class_='sobi-team-member').decompose()
         for item in block.select('script, .post-edit-link, .block-edit-link'):
             item.decompose()
-        doc.select_one(selector).replace_with(rewrite_tree(block, path))
+        doc.select_one(selector).replace_with(rewrite_tree(block, path, refresh_uploads=selector == 'main'))
     sync_quick_contacts(doc, snapshot, path)
     doc.title.string = snapshot.title.get_text() + ' · Demo'
     doc.body['class'] = [*snapshot.body.get('class', []), 'sobi-static-demo']
@@ -344,24 +375,17 @@ def team_page(snapshot, path):
     return doc
 
 
-def sync_blog_editorial():
-    """Refresh public Blog articles, category SEO articles and team pages."""
+def sync_blog_editorial(files, team_index):
+    """Refresh public Blog articles and category SEO articles."""
     data_file = OUT / 'assets/js/data.js'
     data = json.loads(data_file.read_text(encoding='utf-8').split(' = ', 1)[1].rstrip(';\n'))
     articles = {post['route'] for post in data['posts']} | {'blog/hello-world/'}
     search = {entry['route']: entry for entry in data['search']}
-    manifest_file = OUT / 'docs/content-manifest.json'
-    manifest = json.loads(manifest_file.read_bytes())
-    files = [OUT / output for output in manifest['pages']]
     category_paths = set()
     for output in files:
         if b'sobi-category-seo-article' in output.read_bytes():
             category_paths.add(output.relative_to(OUT).as_posix().removesuffix('index.html'))
-    team = team_snapshots()
-    stale_team_paths = {path for path in known if path.startswith('doi-ngu/')} - team.keys()
-    known.difference_update(stale_team_paths)
-    known.update(team)
-    footer_team = team['doi-ngu/'].select_one('#footer .sobi-footer-team')
+    footer_team = team_index.select_one('#footer .sobi-footer-team')
     assets = {}
     for name in ('sobi.css', 'conversion.css', 'blog-toc.css', 'blog-toc.js', 'sobi.js'):
         content = fetch_bytes(SITE + PUBLIC_THEME + name).rstrip() + b'\n'
@@ -378,7 +402,7 @@ def sync_blog_editorial():
     for output in files:
         original = output.read_bytes()
         path = output.relative_to(OUT).as_posix().removesuffix('index.html')
-        if path in team or path in stale_team_paths:
+        if path.startswith('doi-ngu/'):
             continue
         doc = soup(original)
         if path in articles:
@@ -425,23 +449,6 @@ def sync_blog_editorial():
         if body.encode('utf-8') != original:
             output.write_bytes(body.encode('utf-8'))
 
-    for path, snapshot in team.items():
-        doc = team_page(snapshot, path)
-        for tag in doc.select('head link[rel=stylesheet], script[src]'):
-            tag.decompose()
-        install_assets(doc, path)
-        output = OUT / path / 'index.html'
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(render_static_html(doc).encode('utf-8'))
-
-    for path in stale_team_paths:
-        (OUT / path / 'index.html').unlink(missing_ok=True)
-    manifest['pages'] = sorted(path + 'index.html' for path in known if path != '404.html')
-    if (OUT / '404.html').is_file():
-        manifest['pages'].insert(0, '404.html')
-    manifest['media_files'] = sum(asset.is_file() for asset in (OUT / 'assets/media').rglob('*'))
-    manifest_file.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
-
     data['search'] = list(search.values())
     contents = 'window.SOBI_DATA = ' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + ';\n'
     data_file.write_bytes(contents.encode('utf-8'))
@@ -451,7 +458,41 @@ def sync_blog_editorial():
         updated = re.sub(rb'(assets/js/data\.js\?v=)[0-9a-f]{12}', lambda match: match[1] + version.encode(), body)
         if body != updated:
             output.write_bytes(updated)
-    print(f'Synchronized {len(articles)} Blog articles, {len(category_paths)} category SEO articles, and {len(team)} team pages.')
+    print(f'Synchronized {len(articles)} Blog articles and {len(category_paths)} category SEO articles.')
+
+
+def sync_editorials():
+    manifest_file = OUT / 'docs/content-manifest.json'
+    manifest = json.loads(manifest_file.read_bytes())
+    known.update(path.removesuffix('index.html') for path in manifest['pages'])
+    team = team_snapshots()
+    stale_team_paths = {path for path in known if path.startswith('doi-ngu/')} - team.keys()
+    known.difference_update(stale_team_paths)
+    known.update(team)
+
+    if args.sync_blog_editorial:
+        sync_blog_editorial([OUT / output for output in manifest['pages']], team['doi-ngu/'])
+
+    rendered = {}
+    for path, snapshot in team.items():
+        doc = team_page(snapshot, path)
+        for tag in doc.select('head link[rel=stylesheet], script[src]'):
+            tag.decompose()
+        install_assets(doc, path)
+        rendered[OUT / path / 'index.html'] = render_static_html(doc).encode('utf-8')
+
+    for output, content in rendered.items():
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(content)
+    for path in stale_team_paths:
+        (OUT / path / 'index.html').unlink(missing_ok=True)
+
+    manifest['pages'] = sorted(path + 'index.html' for path in known if path != '404.html')
+    if (OUT / '404.html').is_file():
+        manifest['pages'].insert(0, '404.html')
+    manifest['media_files'] = sum(asset.is_file() for asset in (OUT / 'assets/media').rglob('*'))
+    manifest_file.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + '\n', encoding='utf-8', newline='\n')
+    print(f'Synchronized {len(team)} team pages.')
 
 
 def sync_public_audit():
@@ -747,9 +788,8 @@ if args.sync_catalogue:
 if args.sync_audit:
     sync_public_audit()
     raise SystemExit(0)
-if args.sync_blog_editorial:
-    known.update(path.removesuffix('index.html') for path in json.loads((OUT/'docs/content-manifest.json').read_text(encoding='utf-8'))['pages'])
-    sync_blog_editorial()
+if args.sync_blog_editorial or args.sync_team:
+    sync_editorials()
     raise SystemExit(0)
 
 
