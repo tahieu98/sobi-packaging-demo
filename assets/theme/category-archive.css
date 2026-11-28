@@ -58,9 +58,10 @@
 }
 .sobi-archive-gallery {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  height: clamp(168px, 19vw, 268px);
+  aspect-ratio: 2;
+  min-width: 0;
   gap: 8px;
 }
 .sobi-archive-gallery[data-images="3"] img:first-child { grid-row: span 2; }
@@ -458,7 +459,6 @@
     padding: 14px;
     gap: 12px;
   }
-  .sobi-archive-gallery { height: clamp(144px, 45vw, 210px); }
   .sobi-archive-title p { margin-bottom: 10px; }
   .sobi-archive-subcats {
     grid-template-columns: none;

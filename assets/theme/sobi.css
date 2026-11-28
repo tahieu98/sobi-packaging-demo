@@ -701,11 +701,15 @@
 .sobi-product-image {
   display: block;
   position: relative;
+  width: 100%;
+  flex: none;
   aspect-ratio: 1;
   background: #f5f5f2;
   overflow: hidden;
 }
 .sobi-product-image img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -1625,13 +1629,6 @@
     overflow: hidden;
     transform: none;
   }
-  .sobi-hero-mobile-media .img-inner,
-  .sobi-hero-mobile-media img {
-    height: 225px !important;
-    width: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
   .sobi-hero .sobi-hero-copy {
     max-width: 100%;
   }
@@ -2038,7 +2035,6 @@
   .sobi-kraft-hero .bg { display: none; }
   .sobi-kraft-hero .section-content { display: flex; flex-direction: column; }
   .sobi-kraft-mobile-media { display: block; position: relative !important; order: 1; width: 100% !important; height: auto; margin: 24px 0 0 !important; overflow: hidden; }
-  .sobi-kraft-mobile-media .img-inner, .sobi-kraft-mobile-media img { height: 210px !important; width: 100%; object-fit: cover; object-position: center; }
   .sobi-site .sobi-kraft-hero h1 { font-size: 38px; }
   .sobi-kraft-hero .sobi-kraft-lead { font-size: 22px; }
   .sobi-kraft-hero p:not(.sobi-eyebrow):not(.sobi-kraft-lead) { font-size: var(--sobi-text-small); }
@@ -2414,15 +2410,6 @@
     overflow: hidden;
     border-radius: 24px;
   }
-  :is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media) .img-inner {
-    aspect-ratio: 1.5;
-  }
-  :is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media) img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
-  }
   .sobi-hero .sobi-hero-copy > .col-inner {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2447,10 +2434,6 @@
   }
   :is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media) {
     border-radius: 0;
-  }
-  :is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media) .img-inner {
-    aspect-ratio: auto;
-    height: clamp(280px, 43vw, 360px);
   }
   .sobi-hero .sobi-hero-copy {
     max-width: 100%;
@@ -2618,7 +2601,7 @@
 }
 .sobi-article-lead { font-size: 18px; color: var(--sobi-purple); }
 .sobi-article-cover { margin: 0 0 32px; }
-.sobi-article-cover img { width: 100%; height: auto; border-radius: 16px; }
+.sobi-article-cover img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 16px; }
 .sobi-article-cover figcaption,.sobi-article-body figcaption { font-size: 14px; color: var(--sobi-muted); padding-top: 8px; }
 .sobi-article-body { font-size: 16px; line-height: 1.85; }
 .sobi-article-body :is(h2,h3,h4) { margin-top: 32px; scroll-margin-top: 24px; }
@@ -2783,15 +2766,31 @@
 .sobi-team { padding-block: clamp(32px, 6vw, 72px); }
 .sobi-team-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 3vw, 32px); }
 .sobi-team-member { min-width: 0; border: 1px solid var(--sobi-line); border-radius: 16px; overflow: hidden; background: #fff; }
-.sobi-team-photo { display: grid; place-items: center; aspect-ratio: 4 / 3; background: #f3edf8; color: var(--sobi-purple); font-size: clamp(48px, 8vw, 96px); font-weight: 600; }
-.sobi-team-photo img { width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+.sobi-team-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #f3edf8;
+  color: var(--sobi-purple);
+  font-size: clamp(48px, 8vw, 96px);
+  font-weight: 600;
+}
+.sobi-team-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+}
 .sobi-team-copy { padding: clamp(16px, 3vw, 32px); overflow-wrap: anywhere; }
 .sobi-site #main .sobi-team-grid h2 { margin-block: 0 8px; font-size: clamp(20px, 2.5vw, 26px); }
 .sobi-team-role { color: var(--sobi-muted); }
 .sobi-team-copy > :last-child { margin-bottom: 0; }
 .sobi-team-back { display: inline-flex; align-items: center; min-height: 44px; margin-bottom: 12px; }
 .sobi-team-profile { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
-.sobi-team-profile .sobi-team-photo { aspect-ratio: 1; }
 .sobi-team-links { display: flex; flex-wrap: wrap; gap: 8px; margin-block: 20px; }
 .sobi-team-links .button { margin: 0; min-height: 44px; }
 .sobi-team-profile .sobi-team-copy { align-self: center; }
@@ -2811,5 +2810,25 @@
 @media (max-width: 991px) { .sobi-team-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 599px) {
   .sobi-team-grid, .sobi-team-profile { grid-template-columns: minmax(0, 1fr); }
-  .sobi-team-profile .sobi-team-photo { aspect-ratio: 4 / 3; }
+}
+
+/* Featured UX Builder photos reserve space independently of the uploaded file. */
+:is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media) .img-inner { aspect-ratio: 3 / 2; }
+:is(.sobi-quote-intro, .sobi-blog-hero, .sobi-information) .img-inner { aspect-ratio: 4 / 3; }
+.sobi-contact-info .img-inner { aspect-ratio: 1; }
+
+:is(.sobi-category-row, .sobi-story, .sobi-kraft-material-row, .sobi-hero-mobile-media, .sobi-kraft-mobile-media, .sobi-quote-intro, .sobi-blog-hero, .sobi-information, .sobi-contact-info) .img-inner {
+  position: relative;
+  overflow: hidden;
+}
+
+:is(.sobi-category-row, .sobi-story, .sobi-kraft-material-row, .sobi-hero-mobile-media, .sobi-kraft-mobile-media, .sobi-quote-intro, .sobi-blog-hero, .sobi-information, .sobi-contact-info) .img-inner img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+:is(.sobi-hero-mobile-media, .sobi-kraft-mobile-media, .sobi-blog-hero, .sobi-information, .sobi-contact-info) .img-inner img {
+  object-fit: cover;
 }
