@@ -109,6 +109,6 @@ Khi cần cập nhật demo: sửa tệp, kiểm tra, commit và `git push origi
 
 ## Order 49
 
-Bản HTML có trang đội ngũ và hồ sơ minh họa, tối đa ba thẻ bài liên quan, nút sao chép ở nhóm chia sẻ cuối bài và mục lục ghim có nút đóng. Bài SEO Túi giấy có nội dung mẫu với H3 và H4. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ minh họa](doi-ngu/ho-so-minh-hoa/index.html) · [Túi giấy](tui-giay/index.html#sobi-category-guide)
+Bản HTML có trang đội ngũ và hồ sơ nhân sự, tối đa ba thẻ bài liên quan, nút sao chép ở nhóm chia sẻ cuối bài và mục lục ghim có nút đóng. Bài SEO Túi giấy có nội dung mẫu với H3 và H4. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html) · [Túi giấy](tui-giay/index.html#sobi-category-guide)
 
 Khi WordPress nguồn chạy tại `sobi-packaging.test`, dùng `python tools/export_demo.py --sync-blog-editorial` để cập nhật các phần này từ HTML công khai. Trường chọn tác giả, thông tin nhân sự và cấu hình mục lục được biên tập trong WordPress.

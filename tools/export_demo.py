@@ -302,6 +302,9 @@ def prepare_article_for_demo(doc):
         anchor['href'] = 'https://www.facebook.com/sharer/sharer.php'
 
 
+EXCLUDED_TEAM_ROUTES = {'doi-ngu/ho-so-minh-hoa/'}
+
+
 def team_snapshots():
     pages = {'doi-ngu/': soup(fetch_bytes(SITE + 'doi-ngu/'))}
     pending = ['doi-ngu/']
@@ -310,6 +313,8 @@ def team_snapshots():
         main = pages[path].select_one('main')
         for link in main.select('.sobi-team-grid h2 a, .sobi-pagination a[href]'):
             target = route(link['href'])
+            if target in EXCLUDED_TEAM_ROUTES:
+                continue
             if target.startswith('doi-ngu/') and target not in pages:
                 pages[target] = soup(fetch_bytes(SITE + target))
                 if pages[target].select_one('.sobi-team-grid'):
@@ -321,6 +326,10 @@ def team_page(snapshot, path):
     doc = soup((OUT / 've-sobi/index.html').read_bytes())
     for selector in ('#header', '#footer', 'main'):
         block = snapshot.select_one(selector)
+        if selector == 'main':
+            for link in block.select('.sobi-team-grid h2 a'):
+                if route(link['href']) in EXCLUDED_TEAM_ROUTES:
+                    link.find_parent('article', class_='sobi-team-member').decompose()
         for item in block.select('script, .post-edit-link, .block-edit-link'):
             item.decompose()
         doc.select_one(selector).replace_with(rewrite_tree(block, path))
