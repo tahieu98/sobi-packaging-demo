@@ -112,3 +112,9 @@ Khi cần cập nhật demo: sửa tệp, kiểm tra, commit và `git push origi
 Bản HTML có trang đội ngũ và hồ sơ nhân sự, tối đa ba thẻ bài liên quan, nút sao chép ở nhóm chia sẻ cuối bài và mục lục ghim có nút đóng. Bài SEO Túi giấy có nội dung mẫu với H3 và H4. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html) · [Túi giấy](tui-giay/index.html#sobi-category-guide)
 
 Khi WordPress nguồn chạy tại `sobi-packaging.test`, dùng `python tools/export_demo.py --sync-blog-editorial` để cập nhật các phần này từ HTML công khai. Trường chọn tác giả, thông tin nhân sự và cấu hình mục lục được biên tập trong WordPress.
+
+## Order 56
+
+Tiểu sử trên trang hồ sơ dùng toàn bộ chiều rộng bên trong khung, với khoảng đệm co giãn theo màn hình. Breadcrumb hiển thị **Trang chủ / Đội ngũ / Sơn Nguyễn**. Mục **Đội ngũ** dẫn về danh sách nhân sự trong bản demo. [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)
+
+Trang hồ sơ lấy CSS từ `assets/theme/sobi.css`. Công cụ `tools/export_demo.py` chuyển đường dẫn trong breadcrumb từ WordPress sang URL tương đối của bản HTML.
