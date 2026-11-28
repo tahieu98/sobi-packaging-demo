@@ -2796,8 +2796,7 @@
 .sobi-team-profile .sobi-team-copy { align-self: center; }
 .sobi-team-bio {
   grid-column: 1 / -1;
-  width: min(100%, 760px);
-  margin-inline: auto;
+  min-width: 0;
   padding: clamp(20px, 4vw, 48px);
   line-height: 1.8;
   overflow-wrap: anywhere;
