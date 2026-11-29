@@ -123,6 +123,10 @@ Nhãn chuyên mục và CTA nội dung dùng cặp màu tím/cam, viền 2 px v�
 
 Mục lục đầu bài và mục lục ghim ở **Túi giấy kraft** giữ đúng số đã nhập trong chuỗi tiêu đề. Để cập nhật sau khi biên tập tùy chọn **Tự động đánh số theo cấp tiêu đề** trong WordPress, chạy `python tools/export_demo.py --sync-category-editorial tui-giay/tui-kraft/` từ thư mục demo. [Bài SEO Túi giấy kraft](tui-giay/tui-kraft/index.html#sobi-category-guide) · [Mã nguồn WordPress và kết quả kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-62.md)
 
+## Order 63 · Số mục lục theo cấp cha
+
+Mục lục đầu bài và mục lục ghim hiển thị cùng số phân cấp. Trong bài mẫu, hai câu hỏi dưới mục **6. Câu hỏi thường gặp** hiện **6.1.** và **6.2.**. Bản cập nhật đồng bộ 19 trang có bật đánh số và stylesheet mục lục trên 20 trang. Công cụ xuất bài lấy số phân cấp từ HTML WordPress khi xuất lại. [Bài mẫu](blog/quy-trinh-san-xuat-tui-giay-bang-may-tai-sobi/index.html#cau-hoi-thuong-gap) · [Kiến trúc và kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-63.md)
+
 ## Order 56
 
 Tiểu sử trên trang hồ sơ dùng toàn bộ chiều rộng bên trong khung, với khoảng đệm co giãn theo màn hình. Breadcrumb hiển thị **Trang chủ / Đội ngũ / Sơn Nguyễn**. Mục **Đội ngũ** dẫn về danh sách nhân sự trong bản demo. [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)

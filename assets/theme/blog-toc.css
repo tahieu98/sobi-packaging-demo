@@ -20,6 +20,14 @@
 }
 :is(.sobi-article-toc, .sobi-toc-sticky) ul { list-style: none; }
 :is(.sobi-article-toc, .sobi-toc-sticky nav) > ul { padding-inline-start: 0; }
+.sobi-site :is(.sobi-article-toc, .sobi-toc-sticky) ol[role="list"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.sobi-site :is(.sobi-article-toc, .sobi-toc-sticky) ol ol[role="list"] {
+  padding-inline-start: clamp(10px, 2vw, 20px);
+}
 :is(.sobi-article-toc, .sobi-toc-sticky) li { margin: 0; }
 .sobi-site :is(.sobi-article-toc, .sobi-toc-sticky) a {
   display: block;
@@ -28,6 +36,16 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   overflow-wrap: anywhere;
+}
+.sobi-site :is(.sobi-article-toc, .sobi-toc-sticky) ol[role="list"] > li > a {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 0.4em;
+  text-decoration: none;
+}
+:is(.sobi-article-toc, .sobi-toc-sticky) .sobi-toc-title {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 :is(.sobi-article-toc, .sobi-toc-sticky) :is(a, summary, button):focus-visible {
   outline: 2px solid #ffad62;
