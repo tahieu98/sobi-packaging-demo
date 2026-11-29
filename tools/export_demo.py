@@ -22,6 +22,7 @@ export_mode.add_argument('--sync-product-galleries', action='store_true', help='
 export_mode.add_argument('--sync-product-content', action='store_true', help='Refresh product content tabs and their public media from WordPress.')
 export_mode.add_argument('--sync-audit', action='store_true', help='Refresh the shared layout, homepage and public quote form hints.')
 export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh Blog articles, category editorials and team pages.')
+export_mode.add_argument('--sync-category-editorial', metavar='ROUTE', action='append', default=[], help='Refresh an exported category SEO article. Repeat for multiple routes.')
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
 parser.add_argument('--catalogue-routes', type=Path, help='Route manifest emitted by order-40-catalogue.php export.')
 args = parser.parse_args()
@@ -380,6 +381,40 @@ def team_page(snapshot, path):
     return doc
 
 
+def sync_category_editorial(doc, snapshot, path, *, refresh_uploads=False):
+    old = doc.select_one('.sobi-category-seo-article')
+    source = snapshot.select_one('.sobi-category-seo-article')
+    if source:
+        old.replace_with(rewrite_tree(source, path, refresh_uploads=refresh_uploads))
+    else:
+        old.decompose()
+
+
+def sync_selected_category_editorials():
+    manifest = json.loads((OUT / 'docs/content-manifest.json').read_bytes())
+    known.update(page.removesuffix('index.html') for page in manifest['pages'])
+    updated = {}
+    routes = dict.fromkeys(value.strip('/') + '/' for value in args.sync_category_editorial)
+    for path in routes:
+        if path not in known:
+            raise RuntimeError(f'Category route is missing from the demo: {path}')
+        output = OUT / path / 'index.html'
+        original = output.read_bytes()
+        doc = soup(original)
+        if not doc.select_one('.sobi-category-seo-article'):
+            raise RuntimeError(f'No existing category SEO article in the demo: {path}')
+        snapshot = soup(fetch_bytes(SITE + path))
+        if not snapshot.select_one('.sobi-category-seo-article'):
+            raise RuntimeError(f'No published category SEO article in WordPress: {path}')
+        sync_category_editorial(doc, snapshot, path, refresh_uploads=True)
+        rendered = render_static_html(doc).encode('utf-8')
+        if rendered != original:
+            updated[output] = rendered
+    for output, rendered in updated.items():
+        output.write_bytes(rendered)
+    print(f'Synchronized {len(routes)} category SEO article route(s).')
+
+
 def sync_blog_editorial(files, team_index):
     """Refresh public Blog articles and category SEO articles."""
     data_file = OUT / 'assets/js/data.js'
@@ -430,12 +465,7 @@ def sync_blog_editorial(files, team_index):
                 source.append(comments)
             doc.select_one('article.sobi-article').replace_with(source)
         elif path in category_paths:
-            old = doc.select_one('.sobi-category-seo-article')
-            source = snapshots[path].select_one('.sobi-category-seo-article')
-            if source:
-                old.replace_with(rewrite_tree(source, path))
-            else:
-                old.decompose()
+            sync_category_editorial(doc, snapshots[path], path)
         footer_menu = doc.select_one('#footer .sobi-footer-links')
         if footer_menu and footer_team:
             link = rewrite_tree(soup(str(footer_team)).find(), path)
@@ -892,6 +922,9 @@ if args.sync_audit:
     raise SystemExit(0)
 if args.sync_blog_editorial or args.sync_team:
     sync_editorials()
+    raise SystemExit(0)
+if args.sync_category_editorial:
+    sync_selected_category_editorials()
     raise SystemExit(0)
 
 

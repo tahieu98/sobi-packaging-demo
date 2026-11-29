@@ -134,3 +134,7 @@ Sau khi sửa thư viện ảnh trong WooCommerce, chạy `python tools/export_d
 ## Tab nội dung chi tiết sản phẩm
 
 Khối dưới phần tóm tắt gồm **Mô tả sản phẩm**, **Thông tin mẫu** và **Ứng dụng và lưu ý khi lựa chọn**. Khi biên tập xong trong WooCommerce, chạy `python tools/export_demo.py --sync-product-content` để cập nhật các trang đã xuất. [Mẫu có ba tab](san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html#sobi-mo-ta-san-pham)
+
+## Bảng Sobi trong bài SEO danh mục
+
+Chèn và lưu bảng trong WordPress. Chạy `python tools/export_demo.py --sync-category-editorial giay-kraft/` với tuyến danh mục đã có bài SEO trong demo. Bản xuất dùng HTML đã dựng để hiển thị màu hàng đầu, màu cột đầu và khung cuộn ngang. [Xem thành phần bảng tại Giấy kraft](giay-kraft/index.html#so-sanh-kraft)
