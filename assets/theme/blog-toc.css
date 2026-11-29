@@ -14,10 +14,12 @@
   font-weight: 600;
 }
 .sobi-site .sobi-article-toc p { margin: 0 0 8px; }
-:is(.sobi-article-toc, .sobi-toc-sticky) ol {
+:is(.sobi-article-toc, .sobi-toc-sticky) :is(ol, ul) {
   padding-inline-start: 1.3em;
   margin-block: 0;
 }
+:is(.sobi-article-toc, .sobi-toc-sticky) ul { list-style: none; }
+:is(.sobi-article-toc, .sobi-toc-sticky nav) > ul { padding-inline-start: 0; }
 :is(.sobi-article-toc, .sobi-toc-sticky) li { margin: 0; }
 .sobi-site :is(.sobi-article-toc, .sobi-toc-sticky) a {
   display: block;

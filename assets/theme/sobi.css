@@ -545,15 +545,46 @@
 .sobi-section-heading {
   margin-bottom: 32px;
 }
-.sobi-text-link {
-  font-size: var(--sobi-text-small);
-  font-weight: 600;
-  color: var(--sobi-purple);
+.sobi-site :is(.sobi-text-link, .sobi-blog-category) {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 3px;
-  border-bottom: 1px solid #cac1d2;
+  gap: 8px;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 2px solid;
+  border-radius: 8px;
+  font-size: var(--sobi-text-small);
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+.sobi-site .sobi-text-link,
+.sobi-site a.sobi-blog-category:is(:hover, :focus-visible, :active, .is-pressed) {
+  background-color: var(--sobi-orange);
+  color: var(--sobi-purple);
+  border-color: var(--sobi-purple);
+  text-decoration: none;
+}
+.sobi-site a.sobi-blog-category,
+.sobi-site a.sobi-text-link:is(:hover, :focus-visible, :active, .is-pressed),
+.sobi-site .sobi-product-card-link:is(:hover, :focus-visible, :active) .sobi-text-link,
+.sobi-site .sobi-product-card.is-pressed .sobi-text-link {
+  background-color: var(--sobi-purple);
+  color: #fff;
+  border-color: var(--sobi-orange);
+  text-decoration: none;
+}
+.sobi-site a.sobi-blog-category {
+  border-radius: 999px;
+  padding-inline: 14px;
+}
+.sobi-site a:is(.sobi-text-link, .sobi-blog-category):focus-visible {
+  outline: 2px solid var(--sobi-purple);
+  outline-offset: 3px;
 }
 .sobi-category-row > .col {
   padding-bottom: 20px;
@@ -741,13 +772,7 @@
   min-height: 18px;
 }
 .sobi-site .sobi-product-card-info .sobi-text-link {
-  font-size: var(--sobi-text-small);
-  border: 0;
-  min-height: 44px;
-  padding: 8px 12px;
   border-radius: 5px;
-  background: var(--sobi-orange);
-  color: var(--sobi-purple);
 }
 .sobi-catalog-toolbar {
   display: flex;
@@ -2003,9 +2028,6 @@
   .sobi-quote label, .sobi-message, .sobi-kraft-compare .sobi-kraft-note) {
   font-size: var(--sobi-text-small);
 }
-.sobi-site .sobi-text-link:not(.sobi-product-card .sobi-text-link) {
-  font-size: var(--sobi-text-small);
-}
 .sobi-site .sobi-kraft-faq .accordion-title {
   font-size: var(--sobi-text-body);
 }
@@ -2472,8 +2494,8 @@
 .sobi-blog-card-copy { padding: 22px; display: flex; flex-direction: column; flex: 1; overflow-wrap: anywhere; }
 .sobi-site #main .sobi-blog-card h2 { font-size: 22px; line-height: 1.45; margin-block: 12px; }
 .sobi-blog-card p { font-size: 16px; }
-.sobi-blog-card .sobi-text-link { margin-top: auto; align-self: flex-start; }
-.sobi-blog-category { color: var(--sobi-purple); font-size: 14px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.sobi-blog-card :is(.sobi-text-link, .sobi-blog-category) { align-self: flex-start; }
+.sobi-blog-card .sobi-text-link { margin-top: auto; }
 .sobi-blog-date { color: var(--sobi-muted); font-size: 14px !important; }
 .sobi-blog-empty { border: 1px solid #eadff0; border-radius: 20px; background: #f7f3fa; padding: 36px; max-width: 850px; margin: 24px auto; }
 .sobi-blog-empty-title { font-size: 22px; color: var(--sobi-purple); }
@@ -2481,20 +2503,6 @@
 .sobi-article { max-width: 900px; padding-block: 40px 60px; overflow-wrap: anywhere; }
 .sobi-article-header { margin-bottom: 28px; }
 .sobi-article-header h1 { margin-top: 18px; }
-.sobi-article-header .sobi-blog-category {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: var(--sobi-purple);
-  color: #fff;
-  text-decoration: none;
-}
-.sobi-article-header .sobi-blog-category:is(:hover, :focus-visible) {
-  background: #4b3067;
-  color: #fff;
-}
 .sobi-article-byline {
   display: flex;
   flex-wrap: wrap;

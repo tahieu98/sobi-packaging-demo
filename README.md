@@ -117,6 +117,12 @@ Trong WordPress, luồng biên tập chính là **Classic Editor/TinyMCE Visual 
 
 Khi WordPress nguồn chạy tại `sobi-packaging.test`, dùng `python tools/export_demo.py --sync-blog-editorial` để cập nhật các phần này từ HTML công khai. Trường chọn tác giả, thông tin nhân sự và cấu hình mục lục được biên tập trong WordPress.
 
+## Order 62 · Nhãn Blog, CTA và mục lục
+
+Nhãn chuyên mục và CTA nội dung dùng cặp màu tím/cam, viền 2 px và vùng bấm từ 44 px. Hover, focus và chạm áp dụng cùng biến thể màu trên thẻ Blog, bài liên quan, CTA trang chủ, thẻ sản phẩm, menu và các liên kết dùng chung. [Trang Blog](blog/index.html)
+
+Mục lục đầu bài và mục lục ghim ở **Túi giấy kraft** giữ đúng số đã nhập trong chuỗi tiêu đề. Để cập nhật sau khi biên tập tùy chọn **Tự động đánh số theo cấp tiêu đề** trong WordPress, chạy `python tools/export_demo.py --sync-category-editorial tui-giay/tui-kraft/` từ thư mục demo. [Bài SEO Túi giấy kraft](tui-giay/tui-kraft/index.html#sobi-category-guide) · [Mã nguồn WordPress và kết quả kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-62.md)
+
 ## Order 56
 
 Tiểu sử trên trang hồ sơ dùng toàn bộ chiều rộng bên trong khung, với khoảng đệm co giãn theo màn hình. Breadcrumb hiển thị **Trang chủ / Đội ngũ / Sơn Nguyễn**. Mục **Đội ngũ** dẫn về danh sách nhân sự trong bản demo. [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)

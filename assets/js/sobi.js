@@ -208,7 +208,7 @@
       const element = event.target.closest(
         ".sobi-product-card, .sobi-archive-subcats[aria-label=\"Danh mục con\"] .sobi-archive-category-card, " +
         ".sobi-archive-related .sobi-archive-category-card, " +
-        ".sobi-hero-quote, .sobi-hero-custom, .sobi-mega .sobi-text-link, .sobi-subcategory-jump nav a",
+        ".sobi-hero-quote, .sobi-hero-custom, a.sobi-text-link, a.sobi-blog-category, .sobi-subcategory-jump nav a",
       );
       if (!element) return;
       pressedCard = {
