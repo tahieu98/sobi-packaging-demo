@@ -420,6 +420,64 @@
       wheelTimer = setTimeout(() => { wheelTimer = null; }, 180);
     }, { passive: false });
   });
+  document.querySelectorAll('[data-product-content]').forEach((content) => {
+    const tablist = content.querySelector('[data-product-tablist]');
+    if (!tablist || inBuilder) return;
+
+    const tabs = [...tablist.querySelectorAll('button')];
+    const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
+    if (panels.some((panel) => !content.contains(panel))) return;
+
+    function selectProductTab(index) {
+      tabs.forEach((tab, i) => {
+        const selected = i === index;
+        tab.setAttribute('aria-selected', String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        panels[i].hidden = !selected;
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.setAttribute('role', 'tab');
+      panels[index].setAttribute('role', 'tabpanel');
+      panels[index].setAttribute('aria-labelledby', tab.id);
+      panels[index].tabIndex = 0;
+      tab.addEventListener('click', () => selectProductTab(index));
+      tab.addEventListener('keydown', (event) => {
+        let next;
+        if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+        else if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = tabs.length - 1;
+        else return;
+        event.preventDefault();
+        selectProductTab(next);
+        tabs[next].focus();
+      });
+    });
+
+    function revealLinkedPanel() {
+      if (!location.hash) return;
+      let id;
+      try {
+        id = decodeURIComponent(location.hash.slice(1));
+      } catch {
+        return;
+      }
+      const target = document.getElementById(id);
+      const index = panels.findIndex((panel) => panel.contains(target));
+      if (index < 0) return;
+      selectProductTab(index);
+      return target;
+    }
+
+    if (!revealLinkedPanel()) selectProductTab(0);
+    window.addEventListener('hashchange', () => {
+      revealLinkedPanel()?.scrollIntoView();
+    });
+    tablist.setAttribute('role', 'tablist');
+    tablist.hidden = false;
+  });
   const backTop = document.querySelector("[data-back-top]");
   window.addEventListener(
     "scroll",

@@ -1249,10 +1249,6 @@
   color: var(--sobi-muted);
   margin-top: 18px;
 }
-.sobi-detail-body {
-  padding: 40px 0 60px;
-  border-top: 1px solid var(--sobi-line);
-}
 .sobi-detail-body .section {
   padding: 20px 0;
 }
@@ -1855,9 +1851,6 @@
   .sobi-breadcrumb {
     padding: 20px 0;
     gap: 8px;
-  }
-  .sobi-detail-body {
-    padding: 25px 0;
   }
   .sobi-spec-list {
     font-size: var(--sobi-text-small);

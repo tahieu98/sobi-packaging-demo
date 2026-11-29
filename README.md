@@ -130,3 +130,7 @@ Sau khi lưu ảnh đại diện trong WordPress, mở Laragon và chạy `pytho
 Chọn ảnh thu nhỏ rồi bấm ảnh chính để mở ở đúng vị trí. Dùng nút mũi tên, phím mũi tên, vuốt hoặc cuộn ngang để chuyển ảnh. Bấm **×**, vùng nền tối hoặc phím Escape để đóng. Khung ảnh 1:1 giữ toàn bộ hình. [Mẫu có bốn ảnh](san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html)
 
 Sau khi sửa thư viện ảnh trong WooCommerce, chạy `python tools/export_demo.py --sync-product-galleries` khi Laragon đang hoạt động. Lệnh cập nhật gallery và ảnh responsive trên các trang sản phẩm đã xuất, đồng thời đổi mã phiên bản khi nội dung ảnh, CSS hoặc JS thay đổi. Dùng lệnh xuất catalogue ở trên để thêm tuyến sản phẩm.
+
+## Tab nội dung chi tiết sản phẩm
+
+Khối dưới phần tóm tắt gồm **Mô tả sản phẩm**, **Thông tin mẫu** và **Ứng dụng và lưu ý khi lựa chọn**. Khi biên tập xong trong WooCommerce, chạy `python tools/export_demo.py --sync-product-content` để cập nhật các trang đã xuất. [Mẫu có ba tab](san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html#sobi-mo-ta-san-pham)

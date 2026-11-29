@@ -19,6 +19,7 @@ export_mode.add_argument('--only', action='append', default=[], help='Export thi
 export_mode.add_argument('--contacts-only', action='store_true', help='Refresh shared contact blocks from the public WordPress homepage.')
 export_mode.add_argument('--sync-catalogue', action='store_true', help='Refresh the public catalogue, products and category navigation.')
 export_mode.add_argument('--sync-product-galleries', action='store_true', help='Refresh product galleries and their public media from WordPress.')
+export_mode.add_argument('--sync-product-content', action='store_true', help='Refresh product content tabs and their public media from WordPress.')
 export_mode.add_argument('--sync-audit', action='store_true', help='Refresh the shared layout, homepage and public quote form hints.')
 export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh Blog articles, category editorials and team pages.')
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
@@ -255,10 +256,13 @@ def copy_quote_hints(doc, source):
             '[name="province"] option[value=""]').get_text()
 
 
-def stabilize_builder_ids(main, prefix='sobi-home-layout'):
+def stabilize_builder_ids(main, prefix='sobi-home-layout', *, include_accordions=False):
     """Give generated layout IDs stable names and keep their inline styles."""
+    prefixes = 'section_|image_|row-|col-|text-'
+    if include_accordions:
+        prefixes += '|accordion-'
     ids = {}
-    for element in main.find_all(id=re.compile(r'^(section_|image_|row-|col-|text-)\d+$')):
+    for element in main.find_all(id=re.compile(rf'^(?:{prefixes})\d+$')):
         source_id = element['id']
         static_id = f'{prefix}-{len(ids) + 1}'
         ids[source_id] = static_id
@@ -561,7 +565,27 @@ def sync_public_audit():
     print(f'Synchronized the public audit across {len(exports)} pages.')
 
 
-def sync_product_galleries():
+def prepare_catalogue_accordions(fragment):
+    for number, title in enumerate(fragment.select('.accordion-title'), start=1):
+        panel = fragment.find(id=title.get('aria-controls'))
+        title.name = 'button'
+        title['type'] = 'button'
+        title['id'] = f'demo-faq-{number}-title'
+        title.attrs.pop('href', None)
+        for toggle in title.select('button.toggle'):
+            toggle.name = 'span'
+            toggle['aria-hidden'] = 'true'
+            toggle.attrs.pop('aria-label', None)
+        if panel:
+            panel['id'] = f'demo-faq-{number}'
+            title['aria-controls'] = panel['id']
+            panel['aria-labelledby'] = title['id']
+            panel['role'] = 'region'
+            if title.get('aria-expanded') != 'true':
+                panel['hidden'] = ''
+
+
+def sync_product_sections():
     manifest_file = OUT / 'docs/content-manifest.json'
     manifest = json.loads(manifest_file.read_bytes())
     known.update(path.removesuffix('index.html') for path in manifest['pages'])
@@ -586,23 +610,42 @@ def sync_product_galleries():
         snapshots = dict(zip(products, pool.map(product_snapshot, products)))
 
     for path, (output, doc) in products.items():
-        for old_dialog in doc.select('dialog.sobi-gallery:not(.sobi-detail-media dialog)'):
-            old_dialog.decompose()
-        grid = doc.select_one('.sobi-detail-grid')
-        existing = grid.select_one('.sobi-detail-media')
-        source = snapshots[path].select_one('.sobi-detail-media')
-        classes = [name for name in grid['class'] if name != 'sobi-detail-grid--text']
-        if source:
-            gallery = rewrite_tree(source, path, refresh_uploads=True)
-            if existing:
-                existing.replace_with(gallery)
-            else:
-                grid.insert(0, gallery)
-        else:
-            if existing:
+        detail = doc.select_one('.sobi-product-detail')
+        grid = detail.select_one('.sobi-detail-grid')
+        if args.sync_product_content:
+            source = snapshots[path].select_one('.sobi-product-detail > [data-product-content]')
+            existing = detail.select_one(':scope > [data-product-content]')
+            for node in detail.select(':scope > .sobi-detail-body'):
+                node.decompose()
+            if source:
+                stabilize_builder_ids(source, 'sobi-demo-product-content', include_accordions=True)
+                for tag in source.select('script, #wpadminbar, .post-edit-link, link, meta'):
+                    tag.decompose()
+                prepare_catalogue_accordions(source)
+                fragment = rewrite_tree(source, path, refresh_uploads=True)
+                if existing:
+                    existing.replace_with(fragment)
+                else:
+                    grid.insert_after('\n', fragment, '\n')
+            elif existing:
                 existing.decompose()
-            classes.append('sobi-detail-grid--text')
-        grid['class'] = classes
+        else:
+            for old_dialog in doc.select('dialog.sobi-gallery:not(.sobi-detail-media dialog)'):
+                old_dialog.decompose()
+            existing = grid.select_one('.sobi-detail-media')
+            source = snapshots[path].select_one('.sobi-detail-media')
+            classes = [name for name in grid['class'] if name != 'sobi-detail-grid--text']
+            if source:
+                gallery = rewrite_tree(source, path, refresh_uploads=True)
+                if existing:
+                    existing.replace_with(gallery)
+                else:
+                    grid.insert(0, gallery)
+            else:
+                if existing:
+                    existing.decompose()
+                classes.append('sobi-detail-grid--text')
+            grid['class'] = classes
         outputs[output] = render_static_html(doc).encode('utf-8')
 
     assets = {
@@ -628,7 +671,8 @@ def sync_product_galleries():
 
     manifest['media_files'] = sum(asset.is_file() for asset in (OUT / 'assets/media').rglob('*'))
     manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
-    print(f'Synchronized {len(products)} product galleries.')
+    section = 'content sections' if args.sync_product_content else 'galleries'
+    print(f'Synchronized {section} on {len(products)} product pages.')
 
 
 def sync_catalogue():
@@ -767,23 +811,7 @@ def sync_catalogue():
         stabilize_builder_ids(main, 'sobi-demo-layout')
         for tag in main.select('script, #wpadminbar, .post-edit-link, link, meta'):
             tag.decompose()
-        for number, title in enumerate(main.select('.accordion-title'), start=1):
-            panel = main.find(id=title.get('aria-controls'))
-            title.name = 'button'
-            title['type'] = 'button'
-            title['id'] = f'demo-faq-{number}-title'
-            title.attrs.pop('href', None)
-            for toggle in title.select('button.toggle'):
-                toggle.name = 'span'
-                toggle['aria-hidden'] = 'true'
-                toggle.attrs.pop('aria-label', None)
-            if panel:
-                panel['id'] = f'demo-faq-{number}'
-                title['aria-controls'] = panel['id']
-                panel['aria-labelledby'] = title['id']
-                panel['role'] = 'region'
-                if title.get('aria-expanded') != 'true':
-                    panel['hidden'] = ''
+        prepare_catalogue_accordions(main)
         for anchor in main.select('.sobi-article-share a[href*="facebook.com/sharer/"]'):
             anchor['data-demo-share'] = 'facebook'
             anchor['href'] = 'https://www.facebook.com/sharer/sharer.php'
@@ -856,8 +884,8 @@ if args.contacts_only:
 if args.sync_catalogue:
     sync_catalogue()
     raise SystemExit(0)
-if args.sync_product_galleries:
-    sync_product_galleries()
+if args.sync_product_galleries or args.sync_product_content:
+    sync_product_sections()
     raise SystemExit(0)
 if args.sync_audit:
     sync_public_audit()
