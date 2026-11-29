@@ -1,0 +1,38 @@
+{
+  "order": "61",
+  "date": "2026-11-29",
+  "status": "local verification passed",
+  "scope": {
+    "editor": "Classic Editor / TinyMCE Visual-Code in WordPress; no wp-admin demo",
+    "frontend": "Static HTML demo only; no database, WordPress actions, or external services"
+  },
+  "exporter": {
+    "file": "tools/export_demo.py",
+    "focused_cases": 5,
+    "ast_parse": "pass",
+    "sync_category_editorial": "replaces existing SEO article, removes stale article, and inserts a previously absent published article after the category layout",
+    "toc_assets": "blog-toc.css and blog-toc.js added only when the category article uses TOC markup; insertion is idempotent",
+    "output_regeneration": false
+  },
+  "browser": {
+    "routes": [
+      "tui-giay/tui-kraft/index.html",
+      "blog/quy-trinh-san-xuat-tui-giay-bang-may-tai-sobi/index.html"
+    ],
+    "viewports": [320, 390, 768, 1440],
+    "pages_checked": 8,
+    "server": "local static server at 127.0.0.1:4173",
+    "checks": ["one H1", "no console errors", "responsive width within 4px tolerance", "category TOC markup and assets present"],
+    "pass": true,
+    "notes": "Horizontal overflow is confined to intended breadcrumb/filter/category/table scrollers."
+  },
+  "preserved_user_changes": [
+    "tools/export_demo.py",
+    "tui-giay/tui-kraft/index.html"
+  ],
+  "limitations": [
+    "No WordPress save/revision/permissions E2E was run.",
+    "No broad exporter regeneration was run.",
+    "No real demo output was written by focused exporter tests."
+  ]
+}

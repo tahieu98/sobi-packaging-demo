@@ -22,7 +22,7 @@ export_mode.add_argument('--sync-product-galleries', action='store_true', help='
 export_mode.add_argument('--sync-product-content', action='store_true', help='Refresh product content tabs and their public media from WordPress.')
 export_mode.add_argument('--sync-audit', action='store_true', help='Refresh the shared layout, homepage and public quote form hints.')
 export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh Blog articles, category editorials and team pages.')
-export_mode.add_argument('--sync-category-editorial', metavar='ROUTE', action='append', default=[], help='Refresh an exported category SEO article. Repeat for multiple routes.')
+export_mode.add_argument('--sync-category-editorial', metavar='ROUTE', action='append', default=[], help='Sync the SEO article on an exported product category page. Repeat for multiple routes.')
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
 parser.add_argument('--catalogue-routes', type=Path, help='Route manifest emitted by order-40-catalogue.php export.')
 args = parser.parse_args()
@@ -384,10 +384,29 @@ def team_page(snapshot, path):
 def sync_category_editorial(doc, snapshot, path, *, refresh_uploads=False):
     old = doc.select_one('.sobi-category-seo-article')
     source = snapshot.select_one('.sobi-category-seo-article')
-    if source:
+    if not source:
+        if old:
+            old.decompose()
+        return
+    if old:
         old.replace_with(rewrite_tree(source, path, refresh_uploads=refresh_uploads))
-    else:
-        old.decompose()
+        return
+    anchor_selector = '.sobi-archive-layout' if 'sobi-archive-wrap' in source['class'] else '.sobi-custom-callout-wrap'
+    anchor = doc.select_one(f'.sobi-category-content > {anchor_selector}')
+    if anchor is None:
+        raise RuntimeError(f'Missing category layout for the SEO article: {path}')
+    anchor.insert_after(rewrite_tree(source, path, refresh_uploads=refresh_uploads))
+
+
+def ensure_category_toc_assets(doc, path):
+    if doc.select_one('.sobi-category-seo-article .sobi-article-toc'):
+        asset = 'assets/theme/blog-toc.css'
+        if not doc.head.select_one(f'link[href*="{asset}"]'):
+            doc.head.append(doc.new_tag('link', rel='stylesheet', href=versioned_asset(path, asset)))
+    if doc.select_one('.sobi-category-seo-article .sobi-toc-sticky'):
+        asset = 'assets/theme/blog-toc.js'
+        if not doc.body.select_one(f'script[src*="{asset}"]'):
+            doc.body.append(doc.new_tag('script', src=versioned_asset(path, asset), defer=''))
 
 
 def sync_selected_category_editorials():
@@ -401,12 +420,13 @@ def sync_selected_category_editorials():
         output = OUT / path / 'index.html'
         original = output.read_bytes()
         doc = soup(original)
-        if not doc.select_one('.sobi-category-seo-article'):
-            raise RuntimeError(f'No existing category SEO article in the demo: {path}')
+        if not doc.select_one('.sobi-category-content'):
+            raise RuntimeError(f'Not an exported product category: {path}')
         snapshot = soup(fetch_bytes(SITE + path))
         if not snapshot.select_one('.sobi-category-seo-article'):
             raise RuntimeError(f'No published category SEO article in WordPress: {path}')
         sync_category_editorial(doc, snapshot, path, refresh_uploads=True)
+        ensure_category_toc_assets(doc, path)
         rendered = render_static_html(doc).encode('utf-8')
         if rendered != original:
             updated[output] = rendered

@@ -111,6 +111,10 @@ Khi cần cập nhật demo: sửa tệp, kiểm tra, commit và `git push origi
 
 Bản HTML có trang đội ngũ và hồ sơ nhân sự, tối đa ba thẻ bài liên quan, nút sao chép ở nhóm chia sẻ cuối bài và mục lục ghim có nút đóng. Bài SEO Túi giấy có nội dung mẫu với H3 và H4. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html) · [Túi giấy](tui-giay/index.html#sobi-category-guide)
 
+## Order 61 · Bảng nội dung và bài SEO
+
+Trong WordPress, luồng biên tập chính là **Classic Editor/TinyMCE Visual và Code** cho bài SEO, Blog và nội dung bổ sung; Gutenberg/UX Builder chỉ là đường tương thích. Demo này chỉ là frontend HTML tĩnh công khai: không mô phỏng wp-admin, không lưu database và không thực hiện thao tác WordPress. `tools/export_demo.py --sync-category-editorial ROUTE` cập nhật bài SEO đã có, thêm bài SEO còn thiếu vào trang danh mục và bổ sung CSS/JS mục lục khi cần; đã kiểm tra focused không tái xuất toàn bộ. [Biên bản kiểm tra](docs/order-61-demo.json).
+
 Khi WordPress nguồn chạy tại `sobi-packaging.test`, dùng `python tools/export_demo.py --sync-blog-editorial` để cập nhật các phần này từ HTML công khai. Trường chọn tác giả, thông tin nhân sự và cấu hình mục lục được biên tập trong WordPress.
 
 ## Order 56
@@ -137,4 +141,4 @@ Khối dưới phần tóm tắt gồm **Mô tả sản phẩm**, **Thông tin m
 
 ## Bảng Sobi trong bài SEO danh mục
 
-Chèn và lưu bảng trong WordPress. Chạy `python tools/export_demo.py --sync-category-editorial giay-kraft/` với tuyến danh mục đã có bài SEO trong demo. Bản xuất dùng HTML đã dựng để hiển thị màu hàng đầu, màu cột đầu và khung cuộn ngang. [Xem thành phần bảng tại Giấy kraft](giay-kraft/index.html#so-sanh-kraft)
+Chèn và lưu bảng trong WordPress. Chạy `python tools/export_demo.py --sync-category-editorial giay-kraft/` với tuyến danh mục đã xuất trong demo và có bài SEO công khai ở WordPress. Nếu bản demo chưa có khối bài SEO, công cụ thêm khối vào đúng vị trí và bổ sung tài nguyên mục lục khi cần. Bản xuất dùng HTML đã dựng để hiển thị màu hàng đầu, màu cột đầu và khung cuộn ngang. [Xem thành phần bảng tại Giấy kraft](giay-kraft/index.html#so-sanh-kraft)
