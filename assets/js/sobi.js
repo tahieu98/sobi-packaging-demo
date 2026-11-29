@@ -330,24 +330,96 @@
     close();
     active?.[0].focus();
   });
-  const gallery = document.querySelector(".sobi-gallery");
-  let galleryOpener = null;
-  document.querySelectorAll("[data-gallery-open]").forEach((button) => {
-    button.addEventListener("click", () => {
-      galleryOpener = button;
-      gallery?.querySelectorAll("[data-gallery-image]").forEach((image) => {
-        image.hidden = image.dataset.galleryImage !== button.dataset.galleryOpen;
+  document.querySelectorAll(".sobi-detail-media").forEach((media) => {
+    const gallery = media.querySelector(".sobi-gallery");
+    if (typeof gallery?.showModal !== "function") return;
+
+    const openers = [...media.querySelectorAll("[data-gallery-open]")];
+    const thumbs = [...media.querySelectorAll("[data-gallery-thumb]")];
+    const slides = [...gallery.querySelectorAll("[data-gallery-image]")];
+    const viewport = gallery.querySelector("[data-gallery-viewport]");
+    const position = gallery.querySelector("[data-gallery-position]");
+    let opener;
+    let current = 0;
+    let startedOutside = false;
+
+    function showSlide(index) {
+      slides[current].hidden = true;
+      current = (index + slides.length) % slides.length;
+      slides[current].hidden = false;
+      if (position) position.textContent = (current + 1) + " / " + slides.length;
+    }
+
+    openers.forEach((link, index) => {
+      link.setAttribute("aria-haspopup", "dialog");
+      link.addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        opener = link;
+        showSlide(index);
+        gallery.showModal();
       });
-      gallery?.showModal();
     });
+
+    thumbs.forEach((thumb, index) => {
+      thumb.addEventListener("click", () => {
+        openers.forEach((link, i) => { link.hidden = i !== index; });
+        thumbs.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
+      });
+    });
+    if (thumbs.length) thumbs[0].parentElement.hidden = false;
+
+    gallery.querySelector("[data-gallery-close]").addEventListener("click", () => gallery.close());
+    gallery.addEventListener("pointerdown", (event) => {
+      startedOutside = event.target === gallery;
+    });
+    gallery.addEventListener("click", (event) => {
+      if (startedOutside && event.target === gallery) gallery.close();
+      startedOutside = false;
+    });
+    gallery.addEventListener("close", () => {
+      startedOutside = false;
+      opener?.focus({ preventScroll: true });
+    });
+
+    if (slides.length < 2) return;
+    gallery.querySelectorAll("[data-gallery-step]").forEach((button) => {
+      button.addEventListener("click", () => showSlide(current + Number(button.dataset.galleryStep)));
+    });
+    gallery.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      event.preventDefault();
+      showSlide(current + (event.key === "ArrowLeft" ? -1 : 1));
+    });
+
+    let swipe;
+    viewport.addEventListener("pointerdown", (event) => {
+      if (!event.isPrimary || event.button !== 0) return;
+      swipe = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      viewport.setPointerCapture(event.pointerId);
+    });
+    viewport.addEventListener("pointerup", (event) => {
+      if (swipe?.id !== event.pointerId) return;
+      const dx = event.clientX - swipe.x;
+      const dy = event.clientY - swipe.y;
+      swipe = null;
+      if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) {
+        showSlide(current + (dx < 0 ? 1 : -1));
+      }
+    });
+    viewport.addEventListener("lostpointercapture", () => { swipe = null; });
+
+    let wheelTimer;
+    viewport.addEventListener("wheel", (event) => {
+      if (event.ctrlKey) return;
+      const dx = event.deltaX || (event.shiftKey ? event.deltaY : 0);
+      if (!dx || (!event.shiftKey && Math.abs(dx) <= Math.abs(event.deltaY))) return;
+      event.preventDefault();
+      if (!wheelTimer) showSlide(current + Math.sign(dx));
+      clearTimeout(wheelTimer);
+      wheelTimer = setTimeout(() => { wheelTimer = null; }, 180);
+    }, { passive: false });
   });
-  document
-    .querySelector("[data-gallery-close]")
-    ?.addEventListener("click", () => gallery?.close());
-  gallery?.addEventListener("click", (event) => {
-    if (event.target === gallery) gallery.close();
-  });
-  gallery?.addEventListener("close", () => galleryOpener?.focus());
   const backTop = document.querySelector("[data-back-top]");
   window.addEventListener(
     "scroll",

@@ -18,6 +18,7 @@ export_mode = parser.add_mutually_exclusive_group()
 export_mode.add_argument('--only', action='append', default=[], help='Export this route only; repeat for a batch. Preserve other page bodies and existing catalogue/blog data.')
 export_mode.add_argument('--contacts-only', action='store_true', help='Refresh shared contact blocks from the public WordPress homepage.')
 export_mode.add_argument('--sync-catalogue', action='store_true', help='Refresh the public catalogue, products and category navigation.')
+export_mode.add_argument('--sync-product-galleries', action='store_true', help='Refresh product galleries and their public media from WordPress.')
 export_mode.add_argument('--sync-audit', action='store_true', help='Refresh the shared layout, homepage and public quote form hints.')
 export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Refresh Blog articles, category editorials and team pages.')
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
@@ -560,6 +561,76 @@ def sync_public_audit():
     print(f'Synchronized the public audit across {len(exports)} pages.')
 
 
+def sync_product_galleries():
+    manifest_file = OUT / 'docs/content-manifest.json'
+    manifest = json.loads(manifest_file.read_bytes())
+    known.update(path.removesuffix('index.html') for path in manifest['pages'])
+    outputs = {output: output.read_bytes() for output in sorted(OUT.rglob('*.html'))}
+    products = {}
+    for output, content in outputs.items():
+        doc = soup(content)
+        if not doc.select_one('.sobi-product-detail .sobi-detail-grid'):
+            continue
+        path = doc.select_one('meta[name="sobi-route"]')['content']
+        products[path] = (output, doc)
+    if not products:
+        raise RuntimeError('No exported product detail pages found.')
+
+    def product_snapshot(path):
+        doc = soup(fetch_bytes(SITE + path))
+        if not doc.select_one('.sobi-product-detail .sobi-detail-grid'):
+            raise RuntimeError(f'Product detail is missing from WordPress: {path}')
+        return doc
+
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        snapshots = dict(zip(products, pool.map(product_snapshot, products)))
+
+    for path, (output, doc) in products.items():
+        for old_dialog in doc.select('dialog.sobi-gallery:not(.sobi-detail-media dialog)'):
+            old_dialog.decompose()
+        grid = doc.select_one('.sobi-detail-grid')
+        existing = grid.select_one('.sobi-detail-media')
+        source = snapshots[path].select_one('.sobi-detail-media')
+        classes = [name for name in grid['class'] if name != 'sobi-detail-grid--text']
+        if source:
+            gallery = rewrite_tree(source, path, refresh_uploads=True)
+            if existing:
+                existing.replace_with(gallery)
+            else:
+                grid.insert(0, gallery)
+        else:
+            if existing:
+                existing.decompose()
+            classes.append('sobi-detail-grid--text')
+        grid['class'] = classes
+        outputs[output] = render_static_html(doc).encode('utf-8')
+
+    assets = {
+        'assets/theme/sobi.css': fetch_bytes(SITE + PUBLIC_THEME + 'sobi.css'),
+        'assets/theme/catalog-pages.css': fetch_bytes(SITE + PUBLIC_THEME + 'catalog-pages.css'),
+        'assets/js/sobi.js': make_demo_script(fetch(SITE + PUBLIC_THEME + 'sobi.js')).encode('utf-8'),
+    }
+    versions = {}
+    for path, content in assets.items():
+        content = content.rstrip() + b'\n'
+        (OUT / path).write_bytes(content)
+        versions[path.encode()] = hashlib.sha256(content).hexdigest()[:12].encode()
+    asset_refs = re.compile(
+        rb'((?:href|src)="(?:\.\.?/)*)(%s)(?:\?v=[a-f0-9]+)?(?=")'
+        % b'|'.join(re.escape(path) for path in versions)
+    )
+    for output, content in outputs.items():
+        updated = asset_refs.sub(
+            lambda match: match[1] + match[2] + b'?v=' + versions[match[2]], content
+        )
+        if output.read_bytes() != updated:
+            output.write_bytes(updated)
+
+    manifest['media_files'] = sum(asset.is_file() for asset in (OUT / 'assets/media').rglob('*'))
+    manifest_file.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n', encoding='utf-8', newline='\n')
+    print(f'Synchronized {len(products)} product galleries.')
+
+
 def sync_catalogue():
     """Refresh category and product pages from the public site and keep the demo shell."""
     exports = {}
@@ -784,6 +855,9 @@ if args.contacts_only:
     raise SystemExit(0)
 if args.sync_catalogue:
     sync_catalogue()
+    raise SystemExit(0)
+if args.sync_product_galleries:
+    sync_product_galleries()
     raise SystemExit(0)
 if args.sync_audit:
     sync_public_audit()

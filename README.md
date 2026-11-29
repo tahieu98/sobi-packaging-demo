@@ -124,3 +124,9 @@ Trang hồ sơ lấy CSS từ `assets/theme/sobi.css`. Công cụ `tools/export_
 Sau khi lưu ảnh đại diện trong WordPress, mở Laragon và chạy `python tools/export_demo.py --sync-team` tại thư mục repo demo. Lệnh xuất lại trang Đội ngũ và các hồ sơ đang hiển thị, tải ảnh công khai cùng các kích thước trong `srcset` vào `assets/media/` và tạo URL tương đối. Mã phiên bản của từng ảnh thay đổi theo nội dung tệp, kể cả khi ảnh mới dùng cùng tên.
 
 Đưa HTML, ảnh và `docs/content-manifest.json` đã cập nhật lên nhánh `main` để GitHub Pages triển khai. Chế độ `--sync-blog-editorial` cũng dùng cùng quy trình xuất nhân sự. [Đội ngũ](doi-ngu/index.html) · [Hồ sơ Sơn Nguyễn](doi-ngu/son-nguyen/index.html)
+
+## Gallery chi tiết sản phẩm
+
+Chọn ảnh thu nhỏ rồi bấm ảnh chính để mở ở đúng vị trí. Dùng nút mũi tên, phím mũi tên, vuốt hoặc cuộn ngang để chuyển ảnh. Bấm **×**, vùng nền tối hoặc phím Escape để đóng. Khung ảnh 1:1 giữ toàn bộ hình. [Mẫu có bốn ảnh](san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html)
+
+Sau khi sửa thư viện ảnh trong WooCommerce, chạy `python tools/export_demo.py --sync-product-galleries` khi Laragon đang hoạt động. Lệnh cập nhật gallery và ảnh responsive trên các trang sản phẩm đã xuất, đồng thời đổi mã phiên bản khi nội dung ảnh, CSS hoặc JS thay đổi. Dùng lệnh xuất catalogue ở trên để thêm tuyến sản phẩm.
