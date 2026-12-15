@@ -315,16 +315,17 @@
   }
 }
 
-/* Order 38, mobile only: one-line business bar; hotline on the logo row; search and "Danh mục" share the second row. */
+/* Mobile: keep each contact together when it fits; hotline on the logo row; search and "Danh mục" share the second row. */
 @media (max-width: 767px) {
   .sobi-business-topbar .sobi-business-info {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     justify-content: space-between;
   }
 
   .sobi-business-topbar .sobi-business-info > * {
-    min-width: 0;
-    white-space: nowrap;
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .sobi-business-topbar .sobi-business-info .sobi-business-delivery {

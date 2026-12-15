@@ -1,7 +1,9 @@
 {
-  "date": "2026-11-17",
-  "html_pages": 60,
-  "local_references_checked": 5274,
+  "date": "2026-12-15",
+  "html_pages": 166,
+  "content_pages": 88,
+  "redirects": 78,
+  "local_references_checked": 17258,
   "all_pages_http_200": true,
   "mp4_range": {
     "http": 206,
@@ -9,6 +11,6 @@
     "content_range": "bytes 0-1023/16681088",
     "matches_original": true
   },
-  "site_bytes": 22647737,
+  "site_bytes": 26278248,
   "failures": []
 }

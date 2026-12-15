@@ -160,3 +160,15 @@ Khối dưới phần tóm tắt gồm **Mô tả sản phẩm**, **Thông tin m
 ## Bảng Sobi trong bài SEO danh mục
 
 Chèn và lưu bảng trong WordPress. Chạy `python tools/export_demo.py --sync-category-editorial giay-kraft/` với tuyến danh mục đã xuất trong demo và có bài SEO công khai ở WordPress. Nếu bản demo chưa có khối bài SEO, công cụ thêm khối vào đúng vị trí và bổ sung tài nguyên mục lục khi cần. Bản xuất dùng HTML đã dựng để hiển thị màu hàng đầu, màu cột đầu và khung cuộn ngang. [Xem thành phần bảng tại Giấy kraft](giay-kraft/index.html#so-sanh-kraft)
+
+## Kiểm tra bản xuất ngày 15/12/2026 · Order 66
+
+Thanh địa chỉ và email được phép xuống dòng trên màn hình hẹp. Đã kiểm tra trên Chromium ở 320–1440 px và đối chiếu bộ lọc Túi giấy kraft với WordPress tại 390, 1180, 1181 và 1440 px. [Báo cáo WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-66.md)
+
+Cài thư viện bằng `python -m pip install -r tools/requirements-export.txt`, chạy `python tools/serve.py --port 4173` rồi mở cửa sổ thứ hai ở cùng thư mục. Thay đường dẫn MP4 nếu nguồn video ở nơi khác.
+
+```powershell
+python tools/verify_static.py --port 4173 --video-source 'G:/laragon/www/sobi-packaging/wp-content/uploads/2026/11/sobi-san-xuat-1080p.mp4'
+```
+
+[Kết quả kiểm tra tĩnh](docs/static-verification.json) phân biệt 88 trang nội dung và 78 trang chuyển hướng. Mỗi trang nội dung có một H1. Liên kết trên từng trang chuyển hướng phải dẫn trực tiếp tới trang nội dung. Kiểm tra này chỉ áp dụng cho bản tĩnh, không đánh giá bảo mật của WordPress.
