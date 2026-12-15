@@ -26,6 +26,7 @@ export_mode.add_argument('--sync-category-editorial', metavar='ROUTE', action='a
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
 parser.add_argument('--catalogue-routes', type=Path, help='Route manifest emitted by order-40-catalogue.php export.')
 export_mode.add_argument('--sync-quotes', action='store_true', help='Refresh product quote lists, forms, footer and policies.')
+export_mode.add_argument('--sync-banner', action='store_true', help='Refresh the homepage campaign and shared theme CSS/JS only.')
 args = parser.parse_args()
 route_manifest = json.loads(args.catalogue_routes.read_text(encoding='utf-8-sig')) if args.catalogue_routes else None
 selected_routes = set(args.only)
@@ -1009,7 +1010,39 @@ def sync_quote_list():
     print(f"Refreshed {len(card_info)} models and {len(policies)} policies on {len(manifest['pages'])} pages.")
 
 
+def sync_banner():
+    pages = json.loads((OUT/'docs/content-manifest.json').read_text(encoding='utf-8'))['pages']
+    known.update(name.removesuffix('index.html') for name in pages)
+    selector = '.sobi-hero-media .sobi-editorial-video'
+    banner = soup(fetch_bytes(SITE)).select_one(selector)
+    if not banner:
+        raise ValueError('Select the campaign images or a video with a poster in UX Builder.')
+    fragment = str(rewrite_tree(banner, '', refresh_uploads=True))
+    assets = {
+        'assets/theme/sobi.css': fetch_bytes(SITE + PUBLIC_THEME + 'sobi.css'),
+        'assets/js/sobi.js': make_demo_script(fetch(SITE + PUBLIC_THEME + 'sobi.js')).encode('utf-8'),
+    }
+    for asset, content in assets.items():
+        (OUT/asset).write_bytes(content)
+    for name in pages:
+        page = OUT/name
+        html = page.read_text(encoding='utf-8')
+        if name == 'index.html':
+            old = soup(html).select_one(selector)
+            if not old or html.count(str(old)) != 1:
+                raise ValueError('Expected a single homepage campaign.')
+            html = html.replace(str(old), fragment)
+        for asset, content in assets.items():
+            version = hashlib.sha256(content).hexdigest()[:12]
+            html = re.sub(re.escape(asset) + r'\?v=[a-f0-9]+', asset + '?v=' + version, html)
+        page.write_bytes(html.encode('utf-8'))
+    print('Campaign synced on the homepage. Updated shared asset versions.')
+
+
 known = set()
+if args.sync_banner:
+    sync_banner()
+    raise SystemExit(0)
 if args.sync_quotes:
     sync_quote_list()
     raise SystemExit(0)

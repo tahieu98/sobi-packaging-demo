@@ -43,6 +43,32 @@
   document.fonts?.ready.then(revealCatalogueSelection);
   const inBuilder = new URLSearchParams(location.search).has('uxb_iframe');
   if (inBuilder) document.body.classList.add('sobi-builder-preview');
+  document.querySelectorAll('.sobi-campaign-controls').forEach((controls) => {
+    const track = controls.previousElementSibling;
+    const count = track.children.length;
+    const counter = controls.querySelector('span');
+    const current = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+    const move = (step) => {
+      const next = (current() + step + count) % count;
+      track.scrollTo({
+        left: next * track.clientWidth,
+        behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      });
+    };
+    controls.hidden = false;
+    controls.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => move(Number(button.dataset.step)));
+    });
+    track.addEventListener('keydown', event => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return;
+      event.preventDefault();
+      move(event.key === 'ArrowRight' ? 1 : -1);
+    });
+    track.addEventListener('scroll', () => {
+      const text = (current() + 1) + ' / ' + count;
+      if (counter.textContent !== text) counter.textContent = text;
+    }, {passive: true});
+  });
   const showVideoStatus = (container, message) => {
     const status = container.parentElement?.querySelector('.sobi-video-status');
     if (status) { status.textContent = message; status.hidden = !message; }
