@@ -2,7 +2,7 @@
   'use strict';
   if (document.body.classList.contains('ux-builder') || location.search.includes('uxb_iframe')) return;
   const root = new URL(document.querySelector('meta[name="sobi-root"]')?.content ||
-    document.querySelector('.sobi-footer-quote')?.href || '/', document.baseURI);
+    document.querySelector('a.sobi-logo')?.href || '/', document.baseURI);
   const storageKey = 'sobi.quotes.v1:' + root.pathname;
   const forms = [...document.querySelectorAll('.sobi-quote-form')];
   const maxItems = 40;
@@ -65,11 +65,16 @@
       link.setAttribute('aria-label', 'Xem báo giá cho ' + items.length + ' mẫu');
     });
   };
-  const line = item => {
+  const line = (item, images) => {
     const group = element('fieldset', '', 'sobi-quote-line');
     const heading = element('div', '', 'sobi-line-heading');
     const title = element('a', item.title);
     title.href = item.url;
+    const photo = images?.querySelector('[data-model="' + item.id + '"]')?.cloneNode();
+    if (photo) {
+      photo.addEventListener('error', () => photo.remove(), {once: true});
+      title.prepend(photo);
+    }
     const remove = element('button', 'Bỏ mẫu');
     remove.type = 'button';
     remove.setAttribute('aria-label', 'Bỏ mẫu ' + item.title);
@@ -80,9 +85,10 @@
       document.querySelector('.sobi-quote-line button, .sobi-quote-single:not([hidden]) input:checked')?.focus();
     });
     group.setAttribute('aria-label', item.title);
-    heading.append(title, remove);
+    heading.append(title);
+    if (item.sku) heading.append(element('span', 'SKU ' + item.sku, 'sobi-line-sku'));
+    heading.append(remove);
     group.append(heading);
-    if (item.sku) group.append(element('p', 'SKU ' + item.sku, 'sobi-line-sku'));
     const field = (key, label, placeholder) => {
       const wrapper = element('label', label);
       const control = document.createElement(key === 'note' ? 'textarea' : 'input');
@@ -117,7 +123,8 @@
       form.querySelector('.sobi-quote-summary').hidden = single.hidden;
       selection.hidden = !items.length;
       selection.querySelector('strong').textContent = 'Mẫu cần báo giá (' + items.length + ')';
-      selection.querySelector('[data-quote-lines]').replaceChildren(...items.map(line));
+      const images = selection.querySelector('[data-quote-images]')?.content;
+      selection.querySelector('[data-quote-lines]').replaceChildren(...items.map(item => line(item, images)));
     }
   }
   document.addEventListener('click', event => {

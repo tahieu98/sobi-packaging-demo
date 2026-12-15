@@ -159,7 +159,7 @@ def local_asset(url):
             target.parent.mkdir(parents=True,exist_ok=True)
             if source.is_file():
                 shutil.copyfile(source,target)
-            elif args.sync_audit or args.sync_catalogue or args.sync_blog_editorial or args.sync_team:
+            elif args.sync_audit or args.sync_catalogue or args.sync_blog_editorial or args.sync_team or args.sync_quotes:
                 target.write_bytes(fetch_bytes(SITE+'wp-content/uploads/'+quote(suffix,safe='/.-_')))
             else:
                 raise RuntimeError(f'Missing public media: {suffix}')
@@ -936,6 +936,7 @@ def sync_quote_list():
     policies = {route(a['href']) for a in home.select('.sobi-footer-policies a')}
     known.update(policies)
     sources = {'': home, 'lien-he/': soup(fetch_bytes(SITE + 'lien-he/'))}
+    quote_url = home.select_one('.sobi-header-quote')['href']
     for source in sources.values():
         static_quote_forms(source)
     for filename in ('quote-list.js', 'conversion.css', 'sobi.css', 'category-archive.css', 'catalog-pages.css'):
@@ -975,6 +976,8 @@ def sync_quote_list():
             continue
         path = meta['content']
         doc.select_one('#footer').replace_with(rewrite_tree(soup(str(home.footer)).footer, path))
+        for link in doc.select('.sobi-header-quote, .sobi-quick-quote, .sobi-cta[href$="index.html#yeu-cau-bao-gia"]'):
+            link['href'] = rewrite_url(quote_url, path)
         if path in sources:
             form = sources[path].select_one('.sobi-quote')
             doc.select_one('.sobi-quote').replace_with(rewrite_tree(form, path))
