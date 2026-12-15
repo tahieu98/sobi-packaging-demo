@@ -3,7 +3,7 @@
   "html_pages": 166,
   "content_pages": 88,
   "redirects": 78,
-  "local_references_checked": 17324,
+  "local_references_checked": 17325,
   "all_pages_http_200": true,
   "mp4_range": {
     "http": 206,
@@ -11,6 +11,6 @@
     "content_range": "bytes 0-1023/16681088",
     "matches_original": true
   },
-  "site_bytes": 26721214,
+  "site_bytes": 26736928,
   "failures": []
 }

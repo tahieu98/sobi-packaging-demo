@@ -1,3 +1,29 @@
+/* Keep the outer section and the quote row on the same desktop grid.
+   The 66px gutter belongs to the section only. Nested rows keep Flatsome offsets. */
+@media (min-width: 1200px) {
+  .home .sobi-page-content:has(.sobi-after-hero) {
+    --sobi-home-width: min(1310px, 100% - 66px);
+    background:
+      linear-gradient(white, white) center / var(--sobi-home-width) 100% no-repeat,
+      var(--sobi-side-art, linear-gradient(#fff6e955, #ffe9d65e), url("images/gift-collection.jpg"))
+      center / cover no-repeat fixed;
+  }
+
+  /* UX Builder wraps reusable blocks, while editable sections are direct siblings. */
+  .home .sobi-page-content > .sobi-after-hero ~ .section,
+  .home .sobi-page-content > post-wrapper > post-content >
+    :is(.sobi-after-hero, .uxb-wrapper:has(> .sobi-after-hero)) ~ :is(.section, .uxb-wrapper:has(> .section)) {
+    width: var(--sobi-home-width);
+    margin-inline: auto;
+  }
+
+  .home .sobi-page-content > .sobi-after-hero ~ .section > .section-content > .row,
+  .home .sobi-page-content > post-wrapper > post-content >
+    :is(.sobi-after-hero, .uxb-wrapper:has(> .sobi-after-hero)) ~ :is(.section, .uxb-wrapper) .section-content > .row {
+    width: 100%;
+  }
+}
+
 /* Homepage calls to action, suggested products and working process. */
 .sobi-after-hero p {
   display: flex;

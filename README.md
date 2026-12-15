@@ -1,5 +1,9 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+## Order 70 · Nền hai bên trang chủ
+
+Từ 1.200 px, các section giữa dải thông điệp và footer căn theo hàng báo giá. Chạy `python tools/export_demo.py --sync-banner` để cập nhật cả ảnh nền chiến dịch và bố cục từ WordPress. Bản này giữ giá đã xuất trước khi thử Google Sheets trên Laragon. [Hướng dẫn và kết quả kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-70.md)
+
 [**Xem demo online**](https://tahieu98.github.io/sobi-packaging-demo/) · [Repository](https://github.com/tahieu98/sobi-packaging-demo)
 
 Bản mô phỏng giao diện công khai của Sobi Packaging, cập nhật giao diện danh mục và thẻ sản phẩm theo Order 33 và Order 35 ngày 24/11/2026, cùng nền thanh thông tin doanh nghiệp theo Order 37 ngày 25/11/2026. Order 38 (26/11/2026): trang Sản phẩm có thanh danh mục hai cấp theo menu Danh mục, header/topbar mobile mới, thẻ quy trình gradient cam và không còn banner demo. Mở `index.html` trực tiếp bằng Chrome hoặc dùng preview bên dưới. Không cần WordPress, PHP, MySQL, npm hay bước build để xem demo.

@@ -1010,16 +1010,37 @@ def sync_quote_list():
     print(f"Refreshed {len(card_info)} models and {len(policies)} policies on {len(manifest['pages'])} pages.")
 
 
+def home_side_style(source):
+    """Export just the campaign image override, never the rest of the CMS head."""
+    style = source.select_one('style#sobi-home-inline-css')
+    if not style:
+        return ''
+    match = re.search(r'--sobi-side-art:\s*(none|url\("([^"]+)"\))\s*;', style.get_text())
+    if not match:
+        return ''
+    value = 'none'
+    if match[2]:
+        url = match[2]
+        if not url.startswith(SITE + 'wp-content/uploads/'):
+            raise ValueError('Choose the side image from the local WordPress Media Library.')
+        local = rewrite_url(url, refresh_uploads=True)
+        value = f'url("{local}")'
+    return f'<style id="sobi-demo-sides">body.home {{ --sobi-side-art: {value}; }}</style>'
+
 def sync_banner():
     pages = json.loads((OUT/'docs/content-manifest.json').read_text(encoding='utf-8'))['pages']
     known.update(name.removesuffix('index.html') for name in pages)
     selector = '.sobi-hero-media .sobi-editorial-video'
-    banner = soup(fetch_bytes(SITE)).select_one(selector)
+    source = soup(fetch_bytes(SITE))
+    sides = home_side_style(source)
+    banner = source.select_one(selector)
     if not banner:
         raise ValueError('Select the campaign images or a video with a poster in UX Builder.')
     fragment = str(rewrite_tree(banner, '', refresh_uploads=True))
     assets = {
         'assets/theme/sobi.css': fetch_bytes(SITE + PUBLIC_THEME + 'sobi.css'),
+        'assets/theme/home-audit.css': fetch_bytes(SITE + PUBLIC_THEME + 'home-audit.css'),
+        'assets/theme/images/gift-collection.jpg': fetch_bytes(SITE + PUBLIC_THEME + 'images/gift-collection.jpg'),
         'assets/js/sobi.js': make_demo_script(fetch(SITE + PUBLIC_THEME + 'sobi.js')).encode('utf-8'),
     }
     for asset, content in assets.items():
@@ -1032,6 +1053,8 @@ def sync_banner():
             if not old or html.count(str(old)) != 1:
                 raise ValueError('Expected a single homepage campaign.')
             html = html.replace(str(old), fragment)
+            html = re.sub(r'<style id="sobi-demo-sides">.*?</style>', '', html)
+            html = html.replace('</head>', sides + '</head>', 1)
         for asset, content in assets.items():
             version = hashlib.sha256(content).hexdigest()[:12]
             html = re.sub(re.escape(asset) + r'\?v=[a-f0-9]+', asset + '?v=' + version, html)
@@ -1146,6 +1169,10 @@ for r,raw in documents.items():
     head.append(doc.new_tag('meta',attrs={'name':'sobi-root','content':relative_root(r)}))
     head.append(doc.new_tag('meta',attrs={'name':'sobi-route','content':r}))
     head.append(doc.new_tag('link',rel='icon',href=relative_root(r)+'assets/theme/images/sobi-site-icon.png'))
+    if not r:
+        sides = home_side_style(doc)
+        if sides:
+            head.append(soup(sides).style)
     if r=='404.html':
         bootstrap=doc.new_tag('script')
         bootstrap.string="const demoProject=location.pathname.split('/')[1];const demoBase=document.createElement('base');demoBase.href=new URL(['sobi-packaging','sobi-packaging-demo'].includes(demoProject)?'/'+demoProject+'/':'/',location.href).href;document.head.prepend(demoBase);"
