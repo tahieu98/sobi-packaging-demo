@@ -206,7 +206,7 @@
       if (event.pointerType === "mouse" || !event.isPrimary) return;
       clearCardPress();
       const element = event.target.closest(
-        ".sobi-product-card, .sobi-archive-subcats[aria-label=\"Danh mục con\"] .sobi-archive-category-card, " +
+        ".sobi-card-explore, .sobi-add-quote, .sobi-product-card, .sobi-archive-subcats[aria-label=\"Danh mục con\"] .sobi-archive-category-card, " +
         ".sobi-archive-related .sobi-archive-category-card, " +
         ".sobi-hero-quote, .sobi-hero-custom, a.sobi-text-link, a.sobi-blog-category, .sobi-subcategory-jump nav a",
       );

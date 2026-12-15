@@ -350,13 +350,14 @@
 }
 .sobi-archive .sobi-product-image { border: 0; border-radius: 0; }
 .sobi-archive .sobi-product-grid.sobi-archive-list { grid-template-columns: minmax(0, 1fr); }
-.sobi-archive-list .sobi-product-card-link {
+.sobi-archive-list .sobi-product-card:not([hidden]) {
   display: grid;
   grid-template-columns: clamp(92px, 24%, 174px) minmax(0, 1fr);
 }
-.sobi-archive-list .sobi-product-card-info { display: grid; align-content: center; justify-items: start; }
+.sobi-archive-list .sobi-product-card-info { justify-content: center; }
+.sobi-archive-list .sobi-card-price { max-width: 320px; }
 .sobi-archive-list .sobi-product-image { align-self: center; }
-.sobi-archive-list .sobi-product-card-link:has(.sobi-product-image--empty) { display: block; }
+.sobi-archive-list .sobi-product-card:has(.sobi-product-image--empty) .sobi-product-card-info { grid-column: 1 / -1; }
 .sobi-archive-empty,
 .sobi-archive-description,
 .sobi-archive-ux-block {

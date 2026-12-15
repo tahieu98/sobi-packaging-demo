@@ -37,12 +37,18 @@
   const renderButtons = () => {
     document.querySelectorAll('[data-quote-add]').forEach(button => {
       const selected = items.some(item => item.id === Number(button.dataset.quoteAdd));
-      const label = button.classList.contains('sobi-add-quote') ? 'Báo giá' : 'Nhận tư vấn mẫu này';
-      const text = selected ? 'Xem báo giá (' + items.length + ')' : label;
+      const onCard = button.classList.contains('sobi-add-quote');
+      const label = onCard ? 'Báo giá' : 'Nhận tư vấn mẫu này';
+      const action = selected ? 'Xem báo giá (' + items.length + ')' : label;
+      const text = onCard ? label : action;
       if (button.textContent.trim() !== text) button.textContent = text;
       button.classList.toggle('is-selected', selected);
       const name = button.closest('.sobi-product-card, .sobi-detail-copy')?.querySelector('h1,h2,h3')?.textContent.trim();
-      if (name) button.setAttribute('aria-label', text + ' · ' + name);
+      if (name) button.setAttribute('aria-label', action + ' · ' + name);
+      if (onCard) {
+        if (selected) button.title = action;
+        else button.removeAttribute('title');
+      }
     });
     document.querySelectorAll('.sobi-header-quote, .sobi-quick-quote, .sobi-footer-quote').forEach(link => {
       let badge = link.querySelector('.sobi-quote-count');

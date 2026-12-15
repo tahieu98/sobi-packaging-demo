@@ -125,30 +125,6 @@
   .sobi-site .sobi-footer-actions { width: 100%; }
   .sobi-site .sobi-footer-social { margin-inline: auto; }
 }
-.sobi-site .sobi-product-card:not([hidden]) { display: flex; flex-direction: column; }
-.sobi-site .sobi-product-card .sobi-product-card-link { height: auto; flex: 1; }
-.sobi-site .sobi-add-quote {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  margin: 0 10px 12px;
-  padding: 8px;
-  text-align: center;
-  min-height: 44px;
-  border: 2px solid var(--sobi-purple);
-  color: var(--sobi-purple);
-  background: #fff;
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.4;
-  border-radius: 6px;
-}
-.sobi-add-quote:not(.is-selected)::before { content: "+"; margin-right: 6px; font-size: 20px; line-height: 1; }
-.sobi-site .sobi-add-quote:is(:hover,:focus-visible,.is-selected) {
-  background: var(--sobi-purple);
-  color: #fff;
-  border-color: var(--sobi-orange);
-}
 .sobi-site :is(.sobi-header-quote, .sobi-quick-quote, .sobi-footer-quote) { position: relative; }
 .sobi-site :is(.sobi-header-quote, .sobi-quick-quote, .sobi-footer-quote) .sobi-quote-count {
   position: absolute;

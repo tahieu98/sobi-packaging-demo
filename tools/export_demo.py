@@ -938,20 +938,21 @@ def sync_quote_list():
     sources = {'': home, 'lien-he/': soup(fetch_bytes(SITE + 'lien-he/'))}
     for source in sources.values():
         static_quote_forms(source)
-    for filename in ('quote-list.js', 'conversion.css'):
+    for filename in ('quote-list.js', 'conversion.css', 'sobi.css', 'category-archive.css', 'catalog-pages.css'):
         (OUT / 'assets/theme' / filename).write_bytes(fetch_bytes(SITE + PUBLIC_THEME + filename))
+    (OUT / 'assets/js/sobi.js').write_bytes(make_demo_script(fetch(SITE + PUBLIC_THEME + 'sobi.js')).encode('utf-8'))
     data_file = OUT / 'assets/js/data.js'
     data = json.loads(data_file.read_text(encoding='utf-8').split(' = ', 1)[1].rstrip(';\n'))
     products = {entry['route']: entry for entry in data['products']}
     catalogue = soup(fetch_bytes(SITE + 'san-pham/'))
     pages = dict.fromkeys(a['href'] for a in catalogue.select('.sobi-catalog .sobi-pagination a[href]'))
-    actions = {}
+    card_info = {}
     for source in [catalogue, *(soup(fetch_bytes(url)) for url in pages)]:
         for card in source.select('.sobi-catalog .sobi-product-card'):
             key = route(card.select_one('.sobi-product-card-link')['href'])
-            actions[key] = str(card.select_one('[data-quote-add]'))
+            card_info[key] = str(card.select_one('.sobi-product-card-info'))
             products[key]['html'] = str(rewrite_tree(soup(str(card)), template=True))
-    if set(products) != set(actions):
+    if set(products) != set(card_info):
         raise ValueError('Export the updated catalogue before refreshing quotes.')
     for path in sorted(policies - {'chinh-sach-bao-mat/'}):
         doc = team_page(soup(fetch_bytes(SITE + path)), path)
@@ -979,16 +980,22 @@ def sync_quote_list():
             doc.select_one('.sobi-quote').replace_with(rewrite_tree(form, path))
         if path in products:
             button = doc.select_one('.sobi-detail-copy .sobi-cta')
-            action = soup(actions[path]).a
+            action = soup(card_info[path]).select_one('[data-quote-add]')
             button['data-quote-add'] = action['data-quote-add']
             button['data-sku'] = action['data-sku']
         for card in doc.select('.sobi-product-card'):
-            old = card.select_one('[data-quote-add]')
-            if old:
-                old.decompose()
             url = urljoin(SITE + path, card.select_one('.sobi-product-card-link')['href'])
             key = route(url.removesuffix('index.html'))
-            card.append(rewrite_tree(soup(actions[key]).a, path))
+            # Keep the local image, archive filters, heading level and unique ID for this placement.
+            heading = card.select_one('h2, h3')
+            image = card.select_one('.sobi-product-image').extract()
+            info = soup(card_info[key]).div
+            title = info.select_one('h2, h3')
+            title.name = heading.name
+            title['id'] = heading['id']
+            card.clear()
+            card.append(image)
+            card.append(rewrite_tree(info, path))
         for asset in doc.select('head link[rel="stylesheet"], script[src]'):
             asset.decompose()
         install_assets(doc, path)
@@ -996,7 +1003,7 @@ def sync_quote_list():
     manifest['pages'].sort()
     manifest['generated'] = datetime.date.today().isoformat()
     manifest_file.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
-    print(f"Refreshed {len(actions)} models and {len(policies)} policies on {len(manifest['pages'])} pages.")
+    print(f"Refreshed {len(card_info)} models and {len(policies)} policies on {len(manifest['pages'])} pages.")
 
 
 known = set()

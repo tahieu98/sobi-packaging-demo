@@ -601,7 +601,7 @@ html:has(.sobi-gallery[open]) {
 .sobi-detail-grid--text {
   grid-template-columns: minmax(0, 1fr);
 }
-.sobi-product-card-link .sobi-product-image--empty {
+.sobi-product-card .sobi-product-image--empty {
   display: none;
 }
 @media (max-width: 767px) {
