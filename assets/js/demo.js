@@ -139,7 +139,11 @@
   document.querySelectorAll('.sobi-quote-form').forEach(form=>{
     const params=new URLSearchParams(location.search);
     const product = params.get('sobi_mau') || params.get('product');
-    if (!params.get('ung-dung') && product) form.elements.message.value=`Tôi quan tâm mẫu ${product.slice(0,200)}`;
+    if (!params.get('ung-dung') && product) {
+      const match = data.products.find(item => item.title === product);
+      form.elements.message.value = ['Tôi quan tâm mẫu ' + product.slice(0,200), match?.code,
+        match && urlFor(match.route)].filter(Boolean).join(' · ');
+    }
     form.addEventListener('submit',event=>{
       event.preventDefault();
       const status=form.parentElement.querySelector('.sobi-message');
@@ -152,11 +156,21 @@
       button.disabled=true;button.textContent='Đang mô phỏng...';form.setAttribute('aria-busy','true');
       setTimeout(()=>{
         const fields=[['Loại bao bì',values.get('category')],['Kích thước',`${values.get('length')} × ${values.get('width')} × ${values.get('height')} cm`],['Số lượng',`${Number(values.get('quantity')).toLocaleString('vi-VN')} cái`],['Liên hệ',`${customer} · ${phone}`],['Tỉnh/Thành',values.get('province')],['File đã chọn',[...form.querySelector('[type=file]').files].map(f=>f.name).join(', ')||'Không có']];
+        const lines = [...form.querySelectorAll('.sobi-quote-line')];
+        if (lines.length) {
+          fields.splice(0, 3, ...lines.map(line => {
+            const link = line.querySelector('a');
+            const inputs = [...line.querySelectorAll('input,textarea')].map(input => input.value);
+            return [link.textContent, [line.querySelector('.sobi-line-sku')?.textContent, link.href,
+              inputs[0] + ' cái', inputs[1], inputs[2]].filter(Boolean).join(' · ')];
+          }));
+        }
+        if (values.get('message')) fields.push(['Nhu cầu chung', values.get('message')]);
         form.parentElement.querySelector('.sobi-demo-result')?.remove();
         const result=document.createElement('section');result.className='sobi-demo-result';result.setAttribute('tabindex','-1');
         result.innerHTML=`<h3>Đã hoàn tất thao tác thử</h3><p>Đây là bản xem trước yêu cầu của bạn. Thông tin và file <strong>chưa được gửi đến Sobi</strong>.</p><dl>${fields.map(([key,value])=>`<dt>${escape(key)}</dt><dd>${escape(value)}</dd>`).join('')}</dl><button type="button" class="button primary" data-demo-retry>Thử yêu cầu khác</button>`;
         form.insertAdjacentElement('afterend',result);
-        result.querySelector('[data-demo-retry]').addEventListener('click',()=>{form.reset();form.querySelector('.sobi-file-list').replaceChildren();form.querySelector('[type=file]').setCustomValidity('');form.dispatchEvent(new Event('input',{bubbles:true}));result.remove();status.hidden=true;form.elements.customer.focus();});
+        result.querySelector('[data-demo-retry]').addEventListener('click',()=>{form.dispatchEvent(new Event('sobi:quote-stored'));form.reset();form.querySelector('.sobi-file-list').replaceChildren();form.querySelector('[type=file]').setCustomValidity('');form.dispatchEvent(new Event('input',{bubbles:true}));result.remove();status.hidden=true;form.elements.customer.focus();});
         status.hidden=false;status.className='sobi-message is-success';status.textContent='Mô phỏng thành công. Xem thông tin yêu cầu bên dưới.';
         button.disabled=false;button.innerHTML=label;form.removeAttribute('aria-busy');result.focus();
       },450);

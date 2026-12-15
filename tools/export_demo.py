@@ -25,6 +25,7 @@ export_mode.add_argument('--sync-blog-editorial', action='store_true', help='Ref
 export_mode.add_argument('--sync-category-editorial', metavar='ROUTE', action='append', default=[], help='Sync the SEO article on an exported product category page. Repeat for multiple routes.')
 export_mode.add_argument('--sync-team', action='store_true', help='Refresh team pages and their public media from WordPress.')
 parser.add_argument('--catalogue-routes', type=Path, help='Route manifest emitted by order-40-catalogue.php export.')
+export_mode.add_argument('--sync-quotes', action='store_true', help='Refresh product quote lists, forms, footer and policies.')
 args = parser.parse_args()
 route_manifest = json.loads(args.catalogue_routes.read_text(encoding='utf-8-sig')) if args.catalogue_routes else None
 selected_routes = set(args.only)
@@ -109,7 +110,7 @@ PUBLIC_THEME = 'wp-content/themes/sobi-flatsome/assets/'
 STYLE_FILES = ['assets/css/base.css', 'assets/css/tables.css', 'assets/theme/sobi.css',
                'assets/theme/conversion.css', 'assets/theme/header-audit.css',
                'assets/theme/quick-contact.css', 'assets/theme/home-audit.css', 'assets/css/demo.css']
-SCRIPT_FILES = ['assets/js/data.js', 'assets/js/sobi.js', 'assets/theme/quick-contact.js', 'assets/js/demo.js']
+SCRIPT_FILES = ['assets/js/data.js', 'assets/js/sobi.js', 'assets/theme/quick-contact.js', 'assets/js/demo.js', 'assets/theme/quote-list.js']
 
 
 def make_demo_script(js):
@@ -236,7 +237,8 @@ def static_quote_forms(doc):
     for form in doc.select('.sobi-quote-form'):
         form['data-demo-form'] = 'quote'
         form['action'] = '#'
-        form['method'] = 'get'
+        # Without the demo script, never send form data in the page URL.
+        form['method'] = 'dialog'
         for field in form.select('input[type="hidden"]'):
             field.unwrap()
         for honeypot in form.select('.sobi-honeypot'):
@@ -569,7 +571,7 @@ def sync_public_audit():
         snapshots = dict(zip(source_paths, pool.map(lambda path: soup(fetch(SITE+path)), source_paths)))
 
     for name in ('sobi.css', 'conversion.css', 'header-audit.css', 'quick-contact.css',
-                 'home-audit.css', 'quick-contact.js', 'icons/messenger.svg', 'sobi.js'):
+                 'home-audit.css', 'quick-contact.js', 'icons/messenger.svg', 'quote-list.js', 'sobi.js'):
         content = fetch_bytes(SITE+PUBLIC_THEME+name)
         if name == 'sobi.js':
             (OUT/'assets/js/sobi.js').write_bytes(make_demo_script(content.decode('utf-8')).encode('utf-8'))
@@ -762,7 +764,7 @@ def sync_catalogue():
         snapshots = dict(zip(paths, pool.map(lambda path: soup(fetch_bytes(SITE + path)), paths)))
 
     for name in ('sobi.css', 'conversion.css', 'home-audit.css', 'product-category.css', 'catalog-pages.css',
-                 'category-archive.css', 'ux-layouts.css', 'category-archive.js', 'sobi.js'):
+                 'category-archive.css', 'ux-layouts.css', 'category-archive.js', 'quote-list.js', 'sobi.js'):
         content = fetch_bytes(SITE + PUBLIC_THEME + name)
         if name == 'sobi.js':
             (OUT / 'assets/js/sobi.js').write_bytes(make_demo_script(content.decode('utf-8')).encode('utf-8'))
@@ -925,7 +927,82 @@ def sync_catalogue():
     print(f'Synchronized {len(paths)} catalogue pages and shared navigation across {len(exports)} pages.')
 
 
+def sync_quote_list():
+    """Update shared quote actions, policies, forms and the dynamic product catalogue."""
+    manifest_file = OUT / 'docs/content-manifest.json'
+    manifest = json.loads(manifest_file.read_text(encoding='utf-8'))
+    known.update(name.removesuffix('index.html') for name in manifest['pages'])
+    home = soup(fetch_bytes(SITE))
+    policies = {route(a['href']) for a in home.select('.sobi-footer-policies a')}
+    known.update(policies)
+    sources = {'': home, 'lien-he/': soup(fetch_bytes(SITE + 'lien-he/'))}
+    for source in sources.values():
+        static_quote_forms(source)
+    for filename in ('quote-list.js', 'conversion.css'):
+        (OUT / 'assets/theme' / filename).write_bytes(fetch_bytes(SITE + PUBLIC_THEME + filename))
+    data_file = OUT / 'assets/js/data.js'
+    data = json.loads(data_file.read_text(encoding='utf-8').split(' = ', 1)[1].rstrip(';\n'))
+    products = {entry['route']: entry for entry in data['products']}
+    catalogue = soup(fetch_bytes(SITE + 'san-pham/'))
+    pages = dict.fromkeys(a['href'] for a in catalogue.select('.sobi-catalog .sobi-pagination a[href]'))
+    actions = {}
+    for source in [catalogue, *(soup(fetch_bytes(url)) for url in pages)]:
+        for card in source.select('.sobi-catalog .sobi-product-card'):
+            key = route(card.select_one('.sobi-product-card-link')['href'])
+            actions[key] = str(card.select_one('[data-quote-add]'))
+            products[key]['html'] = str(rewrite_tree(soup(str(card)), template=True))
+    if set(products) != set(actions):
+        raise ValueError('Export the updated catalogue before refreshing quotes.')
+    for path in sorted(policies - {'chinh-sach-bao-mat/'}):
+        doc = team_page(soup(fetch_bytes(SITE + path)), path)
+        stabilize_builder_ids(doc.main, prefix='sobi-policy')
+        output = OUT / path / 'index.html'
+        output.parent.mkdir(parents=True, exist_ok=True)
+        output.write_bytes(render_static_html(doc).encode('utf-8'))
+        data['search'] = [item for item in data['search'] if item['route'] != path]
+        data['search'].append({'route': path, 'title': doc.main.h1.get_text(strip=True),
+                               'text': doc.main.get_text(' ', strip=True)})
+        name = path + 'index.html'
+        if name not in manifest['pages']:
+            manifest['pages'].append(name)
+    data_file.write_bytes(('window.SOBI_DATA = ' + json.dumps(data, ensure_ascii=False).replace('<', '\\u003c') + ';\n').encode('utf-8'))
+    for name in manifest['pages']:
+        output = OUT / name
+        doc = soup(output.read_text(encoding='utf-8'))
+        meta = doc.select_one('meta[name="sobi-route"]')
+        if not meta:
+            continue
+        path = meta['content']
+        doc.select_one('#footer').replace_with(rewrite_tree(soup(str(home.footer)).footer, path))
+        if path in sources:
+            form = sources[path].select_one('.sobi-quote')
+            doc.select_one('.sobi-quote').replace_with(rewrite_tree(form, path))
+        if path in products:
+            button = doc.select_one('.sobi-detail-copy .sobi-cta')
+            action = soup(actions[path]).a
+            button['data-quote-add'] = action['data-quote-add']
+            button['data-sku'] = action['data-sku']
+        for card in doc.select('.sobi-product-card'):
+            old = card.select_one('[data-quote-add]')
+            if old:
+                old.decompose()
+            url = urljoin(SITE + path, card.select_one('.sobi-product-card-link')['href'])
+            key = route(url.removesuffix('index.html'))
+            card.append(rewrite_tree(soup(actions[key]).a, path))
+        for asset in doc.select('head link[rel="stylesheet"], script[src]'):
+            asset.decompose()
+        install_assets(doc, path)
+        output.write_bytes(render_static_html(doc).encode('utf-8'))
+    manifest['pages'].sort()
+    manifest['generated'] = datetime.date.today().isoformat()
+    manifest_file.write_bytes((json.dumps(manifest, ensure_ascii=False, indent=2) + '\n').encode('utf-8'))
+    print(f"Refreshed {len(actions)} models and {len(policies)} policies on {len(manifest['pages'])} pages.")
+
+
 known = set()
+if args.sync_quotes:
+    sync_quote_list()
+    raise SystemExit(0)
 if args.contacts_only:
     known.update(json.loads((OUT/'docs/content-manifest.json').read_text(encoding='utf-8'))['pages'])
     known = {path.removesuffix('index.html') for path in known}

@@ -1,0 +1,164 @@
+(() => {
+  'use strict';
+  if (document.body.classList.contains('ux-builder') || location.search.includes('uxb_iframe')) return;
+  const root = new URL(document.querySelector('meta[name="sobi-root"]')?.content ||
+    document.querySelector('.sobi-footer-quote')?.href || '/', document.baseURI);
+  const storageKey = 'sobi.quotes.v1:' + root.pathname;
+  const forms = [...document.querySelectorAll('.sobi-quote-form')];
+  const maxItems = 40;
+  const read = () => {
+    try {
+      const items = JSON.parse(localStorage.getItem(storageKey) || '[]');
+      if (!Array.isArray(items)) return [];
+      return items.filter(item => item && Number.isSafeInteger(item.id) && item.id > 0 &&
+        typeof item.title === 'string' && typeof item.url === 'string' &&
+        new URL(item.url).origin === root.origin && new URL(item.url).protocol === root.protocol
+      ).slice(0, maxItems);
+    } catch {
+      return [];
+    }
+  };
+  let items = read();
+  const save = () => {
+    try {
+      if (items.length) localStorage.setItem(storageKey, JSON.stringify(items));
+      else localStorage.removeItem(storageKey);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+  const element = (tag, text, className) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (className) node.className = className;
+    return node;
+  };
+  const renderButtons = () => {
+    document.querySelectorAll('[data-quote-add]').forEach(button => {
+      const selected = items.some(item => item.id === Number(button.dataset.quoteAdd));
+      const label = button.classList.contains('sobi-add-quote') ? 'Báo giá' : 'Nhận tư vấn mẫu này';
+      const text = selected ? 'Xem báo giá (' + items.length + ')' : label;
+      if (button.textContent.trim() !== text) button.textContent = text;
+      button.classList.toggle('is-selected', selected);
+      const name = button.closest('.sobi-product-card, .sobi-detail-copy')?.querySelector('h1,h2,h3')?.textContent.trim();
+      if (name) button.setAttribute('aria-label', text + ' · ' + name);
+    });
+    document.querySelectorAll('.sobi-header-quote, .sobi-quick-quote, .sobi-footer-quote').forEach(link => {
+      let badge = link.querySelector('.sobi-quote-count');
+      if (!items.length) {
+        if (badge) link.removeAttribute('aria-label');
+        badge?.remove();
+        return;
+      }
+      if (!badge) {
+        badge = element('span', '', 'sobi-quote-count');
+        link.append(badge);
+      }
+      badge.textContent = items.length;
+      link.setAttribute('aria-label', 'Xem báo giá cho ' + items.length + ' mẫu');
+    });
+  };
+  const line = item => {
+    const group = element('fieldset', '', 'sobi-quote-line');
+    const heading = element('div', '', 'sobi-line-heading');
+    const title = element('a', item.title);
+    title.href = item.url;
+    const remove = element('button', 'Bỏ mẫu');
+    remove.type = 'button';
+    remove.setAttribute('aria-label', 'Bỏ mẫu ' + item.title);
+    remove.addEventListener('click', () => {
+      items = items.filter(entry => entry.id !== item.id);
+      save();
+      render();
+      document.querySelector('.sobi-quote-line button, .sobi-quote-single:not([hidden]) input:checked')?.focus();
+    });
+    group.setAttribute('aria-label', item.title);
+    heading.append(title, remove);
+    group.append(heading);
+    if (item.sku) group.append(element('p', 'SKU ' + item.sku, 'sobi-line-sku'));
+    const field = (key, label, placeholder) => {
+      const wrapper = element('label', label);
+      const control = document.createElement(key === 'note' ? 'textarea' : 'input');
+      control.name = 'models[' + item.id + '][' + key + ']';
+      control.value = item[key] || '';
+      control.placeholder = placeholder;
+      control.addEventListener('input', () => {
+        item[key] = control.value;
+        save();
+      });
+      wrapper.append(control);
+      group.append(wrapper);
+      return control;
+    };
+    const quantity = field('quantity', 'Số lượng (cái) *', 'Ví dụ 500');
+    Object.assign(quantity, {type: 'number', min: 1, max: 10000000, step: 1, required: true, inputMode: 'numeric'});
+    const size = field('size', 'Cao × dày × ngang (nếu có)', '11 × 6 × 14,5 cm');
+    size.maxLength = 80;
+    const note = field('note', 'Nhu cầu bổ sung (nếu có)', 'Ví dụ: In logo giữa hai mặt, dùng giấy kraft nâu.');
+    note.maxLength = 1000;
+    note.rows = 2;
+    return group;
+  };
+  function render() {
+    renderButtons();
+    for (const form of forms) {
+      const selection = form.querySelector('.sobi-quote-selection');
+      if (!selection) continue;
+      const single = form.querySelector('.sobi-quote-single');
+      single.hidden = !!items.length;
+      single.querySelectorAll('input').forEach(input => { input.disabled = single.hidden; });
+      form.querySelector('.sobi-quote-summary').hidden = single.hidden;
+      selection.hidden = !items.length;
+      selection.querySelector('strong').textContent = 'Mẫu cần báo giá (' + items.length + ')';
+      selection.querySelector('[data-quote-lines]').replaceChildren(...items.map(line));
+    }
+  }
+  document.addEventListener('click', event => {
+    const button = event.target.closest('[data-quote-add]');
+    if (!button || event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = Number(button.dataset.quoteAdd);
+    const card = button.closest('.sobi-product-card');
+    const title = (card || button.closest('.sobi-detail-copy'))?.querySelector('h1,h2,h3');
+    if (!title || !Number.isSafeInteger(id)) return;
+    const selected = items.some(item => item.id === id);
+    if (!selected) {
+      if (items.length >= maxItems) {
+        event.preventDefault();
+        window.alert('Bạn đã chọn 40 mẫu. Hãy gửi yêu cầu này trước khi chọn thêm.');
+        return;
+      }
+      const url = card ? card.querySelector('.sobi-product-card-link').href : location.href.split(/[?#]/)[0];
+      items.push({id, url, title: title.textContent.trim(), sku: button.dataset.sku || ''});
+      if (!save()) {
+        items.pop();
+        return;
+      }
+    }
+    event.preventDefault();
+    render();
+    if (selected || !card) {
+      const destination = new URL(button.href);
+      destination.searchParams.delete('sobi_mau');
+      location.assign(destination.href);
+    }
+  });
+  forms.forEach(form => form.addEventListener('sobi:quote-stored', () => {
+    items = [];
+    save();
+    render();
+  }));
+  const refresh = () => {
+    items = read();
+    render();
+  };
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  window.addEventListener('storage', event => { if (event.key === storageKey) refresh(); });
+  // Catalogue filters can replace the results without a full navigation.
+  const observer = new MutationObserver(records => {
+    if (records.some(record => [...record.addedNodes].some(node =>
+      node.nodeType === 1 && (node.matches('[data-quote-add]') || node.querySelector('[data-quote-add]'))))) renderButtons();
+  });
+  observer.observe(document.querySelector('#main') || document.body, {subtree: true, childList: true});
+  render();
+})();

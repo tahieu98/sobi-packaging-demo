@@ -4,6 +4,14 @@
 
 Bản mô phỏng giao diện công khai của Sobi Packaging, cập nhật giao diện danh mục và thẻ sản phẩm theo Order 33 và Order 35 ngày 24/11/2026, cùng nền thanh thông tin doanh nghiệp theo Order 37 ngày 25/11/2026. Order 38 (26/11/2026): trang Sản phẩm có thanh danh mục hai cấp theo menu Danh mục, header/topbar mobile mới, thẻ quy trình gradient cam và không còn banner demo. Mở `index.html` trực tiếp bằng Chrome hoặc dùng preview bên dưới. Không cần WordPress, PHP, MySQL, npm hay bước build để xem demo.
 
+## Chọn mẫu báo giá và chính sách
+
+Ngày 15/12/2026 đã cập nhật 33 mẫu và 88 trang. Dùng HTTP hoặc GitHub Pages để danh sách được giữ khi chuyển trang. Trên [Sản phẩm](san-pham/index.html), chọn **Báo giá** ở từng mẫu rồi mở **Xem báo giá**. Nhập số lượng, kích thước cao × dày × ngang kèm đơn vị và ghi chú riêng. Dùng **Bỏ mẫu** để gỡ từng dòng hoặc **Thử yêu cầu khác** sau khi xem kết quả để xóa danh sách. Không nhập dữ liệu thật trên thiết bị dùng chung.
+
+Bản demo giữ danh sách bằng localStorage và mô phỏng kết quả trên trình duyệt. Việc tiếp nhận, phân loại, lưu tệp, dọn Spam và đồng bộ Sheets thuộc WordPress. Footer có [Đặt hàng](chinh-sach-dat-hang/index.html), [Thanh toán](chinh-sach-thanh-toan/index.html), [Giao hàng và đổi trả](chinh-sach-giao-hang/index.html) cùng [Bảo mật](chinh-sach-bao-mat/index.html). Ba trang mới dùng nội dung minh họa.
+
+Khi Laragon chạy ở `http://sobi-packaging.test/`, dùng Python và Beautiful Soup để chạy `python tools/export_demo.py --sync-quotes`. Nếu bộ sản phẩm đã đổi, đồng bộ danh mục trước.
+
 ## Mở bản demo
 
 ```sh
