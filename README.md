@@ -1,5 +1,11 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+## Website production và hồ sơ go-live
+
+Repo này là **demo HTML/CSS/JS**, không phải WordPress đang chạy tại baobigiaysobi.vn. [Phân biệt môi trường](docs/production-boundary.md) · [Quy chuẩn sau go-live](docs/harness/09-production-go-live.md) · [Hồ sơ Mắt Bão/domain thật](https://github.com/tahieu98/sobi-packaging/tree/main/go-live-process-details).
+
+Nội dung người dùng sửa trên hosting không tự xuất sang repo này. GitHub Pages không lưu DB WordPress hoặc đồng bộ sitemap của website thật. Đợt hồ sơ ngày 16/12/2026 chỉ cập nhật tài liệu; không tái xuất HTML/CSS/JS.
+
 ## Order 71 · Lịch ảnh chiến dịch
 
 Bản tĩnh tự đổi ảnh Giáng sinh tháng 12/2026 và Tết tháng 01/2027 theo giờ Việt Nam, sau đó dùng ảnh mặc định. Khi thay lịch trong CMS, chạy python tools/export_demo.py --sync-banner để lấy dữ liệu và ảnh mới. [Hướng dẫn](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-71.md)
