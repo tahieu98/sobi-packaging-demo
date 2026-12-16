@@ -41,7 +41,7 @@ for page in pages:
         for value in re.findall(r'url\([\'\"]?(.*?)[\'\"]?\)',style.get_text()):
             if urlsplit(value).scheme:continue
             references+=1
-            if not (page.parent/unquote(value)).resolve().is_file():failures.append(f'{page}: missing background {value}')
+            if not (page.parent/unquote(urlsplit(value).path)).resolve().is_file():failures.append(f'{page}: missing background {value}')
 content_pages=set(pages)-redirects.keys()
 for page,target in redirects.items():
     if target not in content_pages:

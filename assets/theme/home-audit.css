@@ -3,10 +3,26 @@
 @media (min-width: 1200px) {
   .home .sobi-page-content:has(.sobi-after-hero) {
     --sobi-home-width: min(1310px, 100% - 66px);
-    background:
-      linear-gradient(white, white) center / var(--sobi-home-width) 100% no-repeat,
-      var(--sobi-side-art, linear-gradient(#fff6e955, #ffe9d65e), url("images/gift-collection.jpg"))
-      center / cover no-repeat fixed;
+    position: relative;
+    isolation: isolate;
+    background: white;
+  }
+
+  /* Keep each outer edge in view on tall desktop windows without stretching the artwork. */
+  .home .sobi-page-content:has(.sobi-after-hero)::before,
+  .home .sobi-page-content:has(.sobi-after-hero)::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block: 0;
+    width: calc((100% - var(--sobi-home-width)) / 2);
+    pointer-events: none;
+    background: var(--sobi-side-art, none) left center / cover no-repeat fixed;
+  }
+  .home .sobi-page-content:has(.sobi-after-hero)::before { left: 0; }
+  .home .sobi-page-content:has(.sobi-after-hero)::after {
+    right: 0;
+    background-position: right center;
   }
 
   /* UX Builder wraps reusable blocks, while editable sections are direct siblings. */

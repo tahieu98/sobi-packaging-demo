@@ -1011,7 +1011,22 @@ def sync_quote_list():
 
 
 def home_side_style(source):
-    """Export just the campaign image override, never the rest of the CMS head."""
+    """Export the public calendar with local URLs and the same midnight boundaries."""
+    calendar = source.select_one('#sobi-side-data')
+    if calendar:
+        def local_image(url):
+            if not url.startswith(SITE + 'wp-content/uploads/'):
+                raise ValueError('Expected a local campaign upload.')
+            return rewrite_url(url, refresh_uploads=True)
+        data = json.loads(calendar.string)
+        if data['default']:
+            data['default'] = local_image(data['default'])
+        for event in data['events']:
+            event['url'] = local_image(event['url'])
+        clock = 'assets/theme/side-clock.js'
+        (OUT/clock).write_bytes(fetch_bytes(SITE + PUBLIC_THEME + 'side-clock.js'))
+        return (f'<script id="sobi-side-data" type="application/json">{json.dumps(data)}</script>'
+                f'<script defer id="sobi-side-clock" src="{versioned_asset("", clock)}"></script>')
     style = source.select_one('style#sobi-home-inline-css')
     if not style:
         return ''
@@ -1025,7 +1040,9 @@ def home_side_style(source):
             raise ValueError('Choose the side image from the local WordPress Media Library.')
         local = rewrite_url(url, refresh_uploads=True)
         value = f'url("{local}")'
-    return f'<style id="sobi-demo-sides">body.home {{ --sobi-side-art: {value}; }}</style>'
+    return (f'<style id="sobi-demo-sides">@media (min-width:1200px) {{ '
+            f'body.home #content.sobi-page-content::before, body.home #content.sobi-page-content::after '
+            f'{{ background-image: {value}; }} }}</style>')
 
 def sync_banner():
     pages = json.loads((OUT/'docs/content-manifest.json').read_text(encoding='utf-8'))['pages']
@@ -1054,6 +1071,7 @@ def sync_banner():
                 raise ValueError('Expected a single homepage campaign.')
             html = html.replace(str(old), fragment)
             html = re.sub(r'<style id="sobi-demo-sides">.*?</style>', '', html)
+            html = re.sub(r'<script [^>]*id="sobi-side-(?:data|clock)"[^>]*>.*?</script>', '', html)
             html = html.replace('</head>', sides + '</head>', 1)
         for asset, content in assets.items():
             version = hashlib.sha256(content).hexdigest()[:12]
@@ -1162,6 +1180,7 @@ for r,raw in documents.items():
     title=doc.title.get_text() if doc.title else 'Sobi Packaging'
     description=doc.select_one('meta[name="description"]')
     description=description.get('content','') if description else ''
+    sides = home_side_style(doc) if not r else ''
     for tag in doc.find_all('script'):tag.decompose()
     head=soup('<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="color-scheme" content="light"></head>').head
     title_tag=doc.new_tag('title');title_tag.string=title+' · Demo';head.append(title_tag)
@@ -1169,10 +1188,8 @@ for r,raw in documents.items():
     head.append(doc.new_tag('meta',attrs={'name':'sobi-root','content':relative_root(r)}))
     head.append(doc.new_tag('meta',attrs={'name':'sobi-route','content':r}))
     head.append(doc.new_tag('link',rel='icon',href=relative_root(r)+'assets/theme/images/sobi-site-icon.png'))
-    if not r:
-        sides = home_side_style(doc)
-        if sides:
-            head.append(soup(sides).style)
+    if sides:
+        head.extend(list(soup(sides).contents))
     if r=='404.html':
         bootstrap=doc.new_tag('script')
         bootstrap.string="const demoProject=location.pathname.split('/')[1];const demoBase=document.createElement('base');demoBase.href=new URL(['sobi-packaging','sobi-packaging-demo'].includes(demoProject)?'/'+demoProject+'/':'/',location.href).href;document.head.prepend(demoBase);"

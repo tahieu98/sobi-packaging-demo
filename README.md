@@ -1,5 +1,9 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+## Order 71 · Lịch ảnh chiến dịch
+
+Bản tĩnh tự đổi ảnh Giáng sinh tháng 12/2026 và Tết tháng 01/2027 theo giờ Việt Nam, sau đó dùng ảnh mặc định. Khi thay lịch trong CMS, chạy python tools/export_demo.py --sync-banner để lấy dữ liệu và ảnh mới. [Hướng dẫn](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-71.md)
+
 ## Order 70 · Nền hai bên trang chủ
 
 Từ 1.200 px, các section giữa dải thông điệp và footer căn theo hàng báo giá. Chạy `python tools/export_demo.py --sync-banner` để cập nhật cả ảnh nền chiến dịch và bố cục từ WordPress. Bản này giữ giá đã xuất trước khi thử Google Sheets trên Laragon. [Hướng dẫn và kết quả kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-70.md)
