@@ -2,9 +2,9 @@
 
 ## Website production và hồ sơ go-live
 
-Repo này là **demo HTML/CSS/JS**, không phải WordPress đang chạy tại baobigiaysobi.vn. [Phân biệt môi trường](docs/production-boundary.md) · [Quy chuẩn sau go-live](docs/harness/09-production-go-live.md) · [Hồ sơ Mắt Bão/domain thật](https://github.com/tahieu98/sobi-packaging/tree/main/go-live-process-details).
+Repo này là **demo HTML/CSS/JS**, không phải WordPress đang chạy tại baobigiaysobi.vn. [Phân biệt môi trường](docs/production-boundary.md) · [Quy chuẩn sau go-live](docs/harness/09-production-go-live.md) · [Hồ sơ Mắt Bão/domain thật](https://github.com/tahieu98/sobi-packaging/tree/main/go-live-process-details) · [Order 76 production GA4/GTM](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-76.md).
 
-Nội dung người dùng sửa trên hosting không tự xuất sang repo này. GitHub Pages không lưu DB WordPress hoặc đồng bộ sitemap của website thật. Đợt hồ sơ ngày 16/12/2026 chỉ cập nhật tài liệu; không tái xuất HTML/CSS/JS.
+Nội dung người dùng sửa trên hosting không tự xuất sang repo này. GitHub Pages không lưu DB WordPress hoặc đồng bộ sitemap của website thật. Order 76 chỉ cấu hình đo lường production qua GTM, không chép GA4, GTM, dataLayer hay dữ liệu báo giá vào demo. Đợt cập nhật này chỉ bổ sung tài liệu và không tái xuất HTML/CSS/JS.
 
 ## Order 71 · Lịch ảnh chiến dịch
 

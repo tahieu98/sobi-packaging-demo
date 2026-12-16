@@ -1,6 +1,6 @@
 # Phân biệt demo HTML và website production
 
-Cập nhật 16/12/2026. Website thật **https://baobigiaysobi.vn/** chạy WordPress trên Mắt Bão/Plesk và lưu DB/media trên hosting. Repo này phục vụ **HTML/CSS/JS tĩnh** tại https://tahieu98.github.io/sobi-packaging-demo/.
+Cập nhật 17/12/2026. Website thật **https://baobigiaysobi.vn/** chạy WordPress trên Mắt Bão/Plesk và lưu DB/media trên hosting. Repo này phục vụ **HTML/CSS/JS tĩnh** tại https://tahieu98.github.io/sobi-packaging-demo/. Order 76 triển khai GA4/GTM riêng trên production. Demo không tải vùng chứa GTM hoặc gửi sự kiện vào tài sản GA4 production.
 
 | Thao tác | Website thật | Repo demo này |
 | --- | --- | --- |
