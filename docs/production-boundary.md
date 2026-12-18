@@ -7,6 +7,7 @@ Cập nhật 17/12/2026. Website thật **https://baobigiaysobi.vn/** chạy Wor
 | Lưu sản phẩm, danh mục, Blog | WordPress ghi DB hosting | Không có WordPress/DB; phải xuất lại tệp theo phạm vi |
 | Sitemap mới khi CMS đổi | WordPress/Sobi sinh động theo điều kiện SEO | Không suy ra trạng thái GSC production từ HTML demo |
 | GA4/GSC, robots, MU plugin | Cấu hình production riêng | Không tự sao chép mã đo lường hoặc cấu hình server vào đây |
+| Điều phối yêu cầu báo giá (Order 77) | CMS cấp quyền theo từng yêu cầu và chạy Sheets → Telegram khi đã cấu hình | Hiển thị form công khai với bản tóm tắt thử trong trình duyệt |
 | Cập nhật main | Cần quy trình phát hành WordPress riêng | GitHub Pages dựng lại bản static |
 | Restore nội dung | Backup production đúng thời điểm | Không dùng demo để thay database thật |
 

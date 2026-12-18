@@ -6,6 +6,8 @@ Repo này là **demo HTML/CSS/JS**, không phải WordPress đang chạy tại b
 
 Nội dung người dùng sửa trên hosting không tự xuất sang repo này. GitHub Pages không lưu DB WordPress hoặc đồng bộ sitemap của website thật. Order 76 chỉ cấu hình đo lường production qua GTM, không chép GA4, GTM, dataLayer hay dữ liệu báo giá vào demo. Đợt cập nhật này chỉ bổ sung tài liệu và không tái xuất HTML/CSS/JS.
 
+Order 77 bổ sung điều phối, phân quyền và Telegram trong WordPress. Form tại demo HTML dùng để xem và thử tương tác trong trình duyệt. [Quy trình và kết quả thử trên Laragon](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-77.md)
+
 ## Order 71 · Lịch ảnh chiến dịch
 
 Bản tĩnh tự đổi ảnh Giáng sinh tháng 12/2026 và Tết tháng 01/2027 theo giờ Việt Nam, sau đó dùng ảnh mặc định. Khi thay lịch trong CMS, chạy python tools/export_demo.py --sync-banner để lấy dữ liệu và ảnh mới. [Hướng dẫn](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-71.md)
