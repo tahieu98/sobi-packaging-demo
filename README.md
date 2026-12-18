@@ -1,5 +1,7 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+Bắt đầu từ [bản đồ cấu trúc demo](docs/project-map.md) để tìm tuyến, mã giao diện, dữ liệu công khai và công cụ xuất.
+
 ## Website production và hồ sơ go-live
 
 Repo này là **demo HTML/CSS/JS**, không phải WordPress đang chạy tại baobigiaysobi.vn. [Phân biệt môi trường](docs/production-boundary.md) · [Quy chuẩn sau go-live](docs/harness/09-production-go-live.md) · [Hồ sơ Mắt Bão/domain thật](https://github.com/tahieu98/sobi-packaging/tree/main/go-live-process-details) · [Order 76 production GA4/GTM](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-76.md).

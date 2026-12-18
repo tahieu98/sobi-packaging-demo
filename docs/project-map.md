@@ -1,0 +1,23 @@
+# Bàn giao bản demo HTML Sobi
+
+Bản demo chạy ở GitHub Pages từ nhánh `main` của `tahieu98/sobi-packaging-demo`. Bản WordPress để phát triển và thử nghiệp vụ chạy trên Laragon tại `sobi-packaging.test`. Website phục vụ khách thật là `baobigiaysobi.vn` trên Mắt Bão. [Xem demo](https://tahieu98.github.io/sobi-packaging-demo/) · [Bản đồ hệ thống WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/system-map.md)
+
+```mermaid
+flowchart LR
+    WP["WordPress · trang công khai được chọn"]
+    Export["tools/export_demo.py"]
+    Static["HTML theo tuyến, CSS, JS và media công khai"]
+    Pages["GitHub Pages"]
+    Browser["Form và bản tóm tắt thử trong trình duyệt"]
+    WP -->|Xuất theo phạm vi| Export --> Static --> Pages --> Browser
+```
+
+| Cần tìm | Tệp và trách nhiệm |
+| --- | --- |
+| Trang và tuyến | `index.html` và các thư mục tuyến như `san-pham/`, `blog/`, `lien-he/`. Giữ liên kết tương đối để demo chạy ở đường dẫn con của GitHub Pages. |
+| Kiểu hiển thị và media | `assets/css/base.css` dựng thành phần tĩnh, `assets/theme/` chứa tài nguyên theme Sobi đã xuất, `assets/media/` chứa media công khai. |
+| Tương tác và dữ liệu | `assets/js/demo.js` xử lý form thử, tìm kiếm và tương tác tĩnh. `assets/js/data.js` lưu dữ liệu công khai. `assets/js/category-archive.js` xử lý bộ lọc danh mục. `assets/js/sobi.js` giữ các tương tác theme đã xuất. |
+| Xuất và xem trước | `tools/export_demo.py` dùng HTTP `http://sobi-packaging.test/` và đường dẫn tệp mặc định XAMPP macOS. Trên Windows, đối chiếu biến `RUNTIME`/`THEME` với junction Laragon trước khi xuất. `--sync-quotes` dùng khi cần cập nhật giao diện công khai của danh sách mẫu, form, footer và chính sách. `tools/serve.py` chạy bản xem trước local. [Cách chạy](../README.md#mở-bản-demo) |
+| Quản trị WordPress | Order 77–79 triển khai hộp thư báo giá, phân công, quyền đọc bảng Sheets và tab người nhận Telegram trong Sobi Core 1.3.3. Giao diện demo chỉ trình bày form và kết quả thử trong trình duyệt. [Hướng dẫn quản trị](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-77.md) |
+
+Project Manager dùng demo để duyệt giao diện và tương tác công khai. Khi nghiệm thu quyền theo hồ sơ, lưu báo giá hoặc thông báo, chuyển sang bộ thử WordPress Laragon và biên bản production. AI đọc `AGENTS.md`, xem [phạm vi môi trường](production-boundary.md) rồi chọn đúng nguồn dữ liệu và phạm vi trước khi chạy exporter. Lượt cập nhật tài liệu này đối chiếu cấu trúc repo và hành vi form trong mã hiện có.
