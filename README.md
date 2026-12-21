@@ -1,6 +1,8 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
-**Điều phối báo giá · 18/12/2026**. Sobi Core 1.4.1 đã được cập nhật trên WordPress Mắt Bão. Hệ thống tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Repo này chỉ trình bày form công khai. Không thêm bot, khóa, webhook hoặc dữ liệu CMS vào bản HTML.
+**Schema doanh nghiệp · 21/12/2026.** Website WordPress trên Mắt Bão đã cập nhật Sobi Core 1.5.0. [Quản trị thị trường và ngôn ngữ](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) là chức năng của WordPress. Bản demo tĩnh không có CMS hoặc kết nối cơ sở dữ liệu của website thật.
+
+**Điều phối báo giá.** Lần kiểm tra trên WordPress ngày 18/12/2026 ghi nhận luồng tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Repo này chỉ trình bày form công khai. Không thêm bot, khóa, webhook hoặc dữ liệu CMS vào bản HTML.
 
 Bắt đầu từ [bản đồ cấu trúc demo](docs/project-map.md) để tìm tuyến, mã giao diện, dữ liệu công khai và công cụ xuất.
 

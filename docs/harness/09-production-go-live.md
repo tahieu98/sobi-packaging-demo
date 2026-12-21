@@ -2,6 +2,10 @@
 
 Cập nhật 16/12/2026 từ v8/Order 72, v9/Order 73 và kiểm tra live chỉ đọc. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/README.md) phân biệt bước đã triển khai, bằng chứng và hạng mục còn mở.
 
+## Schema và thị trường · 21/12/2026
+
+[Sobi Core 1.5.0](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) lưu cấu hình trong WordPress của từng môi trường. Kiểm tra thị trường Việt Nam và ngôn ngữ tư vấn Tiếng Việt trong JSON-LD của website thật. Đối chiếu HTML `lang="vi-VN"` và Open Graph `vi_VN`. Bản HTML tĩnh chỉ dùng để duyệt giao diện. Màn hình quản trị và thao tác lưu cần nghiệm thu trong WordPress.
+
 ## Nguồn và môi trường
 
 Website thật `https://baobigiaysobi.vn/` dùng database/media của hosting Mắt Bão. Laragon `http://sobi-packaging.test/` là môi trường phát triển riêng, noindex; demo GitHub Pages là bản HTML xuất theo mốc. Không dùng thiếu nội dung trên demo để kết luận production chưa lưu, hoặc dùng snapshot local để ghi đè nội dung production.

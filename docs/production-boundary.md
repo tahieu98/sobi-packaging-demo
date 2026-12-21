@@ -1,6 +1,8 @@
 # Phân biệt demo HTML và website production
 
-**Điều phối báo giá · 18/12/2026**. Sobi Core 1.4.1 đã được cập nhật trên WordPress Mắt Bão. Hệ thống tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Bộ thử hai chat và nút xác nhận giao chỉ có trong WordPress.
+**Schema và thị trường · 21/12/2026.** Kiểm tra cấu hình doanh nghiệp trong [WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) và đối chiếu JSON-LD trên tên miền đang nghiệm thu. GitHub Pages phục vụ tệp tĩnh. Thay đổi trong Sobi Core 1.5.0 không tự xuất lại HTML demo.
+
+**Điều phối báo giá.** Lần kiểm tra trên WordPress ngày 18/12/2026 ghi nhận luồng tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Bộ thử hai chat và nút xác nhận giao chỉ có trong WordPress.
 
 Cập nhật 17/12/2026. Website thật **https://baobigiaysobi.vn/** chạy WordPress trên Mắt Bão/Plesk và lưu DB/media trên hosting. Repo này phục vụ **HTML/CSS/JS tĩnh** tại https://tahieu98.github.io/sobi-packaging-demo/. Order 76 triển khai GA4/GTM riêng trên production. Demo không tải vùng chứa GTM hoặc gửi sự kiện vào tài sản GA4 production.
 
