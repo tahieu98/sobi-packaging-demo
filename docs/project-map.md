@@ -1,5 +1,9 @@
 # Bàn giao bản demo HTML Sobi
 
+## Order 81 · Phạm vi bản HTML · 22/12/2026
+
+[Sobi Publisher 1.0](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher) chạy trên máy quản trị và gửi dữ liệu đã duyệt đến WordPress. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md) ghi thay đổi trong Sobi Core. Repo này chỉ phục vụ HTML, CSS và JavaScript tĩnh. Không đưa API, khóa, bản nháp hay plugin PHP vào demo. Đợt này chỉ cập nhật tài liệu. Khi cần đồng bộ, xuất riêng các trang đã duyệt và kiểm tra URL, ảnh, bộ lọc, mục lục và hiển thị trên điện thoại.
+
 Bản demo chạy ở GitHub Pages từ nhánh `main` của `tahieu98/sobi-packaging-demo`. Bản WordPress để phát triển và thử nghiệp vụ chạy trên Laragon tại `sobi-packaging.test`. Website phục vụ khách thật là `baobigiaysobi.vn` trên Mắt Bão. [Xem demo](https://tahieu98.github.io/sobi-packaging-demo/) · [Bản đồ hệ thống WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/system-map.md)
 
 ```mermaid

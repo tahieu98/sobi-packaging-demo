@@ -1,8 +1,8 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
-## Order 81 · Biên giới local publishing
+## Order 81 · Phạm vi bản HTML · 22/12/2026
 
-WordPress live audit và feasibility nằm trong [Sobi Local Publisher trên repo WordPress](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher). App dự kiến publish draft qua WordPress REST sau review. Demo vẫn HTML/CSS/JS tĩnh và cần export riêng để cập nhật. Order 81 chưa build app, upload ảnh hoặc sync. Xem [production boundary](docs/production-boundary.md) và [UI chuẩn](https://github.com/tahieu98/sobi-packaging/blob/main/docs/harness/12-cong-cu-phat-hanh-noi-dung-local.md).
+[Sobi Publisher 1.0](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher) chạy trên máy quản trị và gửi dữ liệu đã duyệt đến WordPress. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md) ghi thay đổi trong Sobi Core. Repo này chỉ phục vụ HTML, CSS và JavaScript tĩnh. Không đưa API, khóa, bản nháp hay plugin PHP vào demo. Đợt này chỉ cập nhật tài liệu. Khi cần đồng bộ, xuất riêng các trang đã duyệt và kiểm tra URL, ảnh, bộ lọc, mục lục và hiển thị trên điện thoại.
 
 **Schema doanh nghiệp · 21/12/2026.** Website WordPress trên Mắt Bão đã cập nhật Sobi Core 1.5.0. [Quản trị thị trường và ngôn ngữ](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) là chức năng của WordPress. Bản demo tĩnh không có CMS hoặc kết nối cơ sở dữ liệu của website thật.
 
