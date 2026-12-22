@@ -2,7 +2,9 @@
 
 ## Order 81 · Phạm vi bản HTML · 22/12/2026
 
-[Sobi Publisher 1.0](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher) chạy trên máy quản trị và gửi dữ liệu đã duyệt đến WordPress. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md) ghi thay đổi trong Sobi Core. Repo này chỉ phục vụ HTML, CSS và JavaScript tĩnh. Không đưa API, khóa, bản nháp hay plugin PHP vào demo. Đợt này chỉ cập nhật tài liệu. Khi cần đồng bộ, xuất riêng các trang đã duyệt và kiểm tra URL, ảnh, bộ lọc, mục lục và hiển thị trên điện thoại.
+[Sobi Publisher 1.0](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher) chạy trên máy quản trị và gửi dữ liệu đã duyệt đến WordPress. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md) ghi thay đổi trong Sobi Core. Repo này chỉ phục vụ HTML, CSS và JavaScript tĩnh. Không đưa API, khóa, bản nháp hay plugin PHP vào demo. Production đã xác minh kết nối Publisher bằng khóa ứng dụng riêng và năm truy vấn chỉ đọc. Bản demo vẫn không có kết nối CMS. [Bằng chứng kết nối](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md). Khi cần đồng bộ, xuất riêng các trang đã duyệt và kiểm tra URL, ảnh, bộ lọc, mục lục và hiển thị trên điện thoại.
+
+Production đã xác minh kết nối Publisher bằng khóa ứng dụng riêng và năm truy vấn chỉ đọc. Bản demo vẫn không có kết nối CMS. [Bằng chứng kết nối và phạm vi kiểm tra](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md).
 
 **Schema doanh nghiệp · 21/12/2026.** Website WordPress trên Mắt Bão đã cập nhật Sobi Core 1.5.0. [Quản trị thị trường và ngôn ngữ](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) là chức năng của WordPress. Bản demo tĩnh không có CMS hoặc kết nối cơ sở dữ liệu của website thật.
 

@@ -4,6 +4,8 @@
 
 [Sobi Publisher 1.0](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher) chạy trên máy quản trị và gửi dữ liệu đã duyệt đến WordPress. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md) ghi thay đổi trong Sobi Core. Repo này chỉ phục vụ HTML, CSS và JavaScript tĩnh. Không đưa API, khóa, bản nháp hay plugin PHP vào demo. Đợt này chỉ cập nhật tài liệu. Khi cần đồng bộ, xuất riêng các trang đã duyệt và kiểm tra URL, ảnh, bộ lọc, mục lục và hiển thị trên điện thoại.
 
+Lần kiểm tra production ngày 22/12/2026 đã xác thực khóa Publisher và đọc năm danh sách CMS. Bằng chứng, số lượng và giới hạn nằm trong [biên bản hosting](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/09-sobi-publisher.md). Nội dung chưa được xuất lại vào repo demo trong lượt kiểm tra này.
+
 **Schema và thị trường · 21/12/2026.** Kiểm tra cấu hình doanh nghiệp trong [WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) và đối chiếu JSON-LD trên tên miền đang nghiệm thu. GitHub Pages phục vụ tệp tĩnh. Thay đổi trong Sobi Core 1.5.0 không tự xuất lại HTML demo.
 
 **Điều phối báo giá.** Lần kiểm tra trên WordPress ngày 18/12/2026 ghi nhận luồng tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Bộ thử hai chat và nút xác nhận giao chỉ có trong WordPress.
