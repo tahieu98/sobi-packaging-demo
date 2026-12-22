@@ -1,5 +1,9 @@
 # Phân biệt demo HTML và website production
 
+## Order 81 · Công cụ publishing chạy cục bộ
+
+Đề án desktop REST và production audit được ghi trong [Sobi Local Publisher trên repo WordPress](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher). App dự kiến chỉ cập nhật WordPress draft/review. Repo demo không kết nối hosting CMS. Muốn cập nhật demo cần chọn, xuất và review HTML riêng theo phạm vi. Order 81 chưa đồng bộ dữ liệu demo.
+
 **Schema và thị trường · 21/12/2026.** Kiểm tra cấu hình doanh nghiệp trong [WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/schema-settings.md) và đối chiếu JSON-LD trên tên miền đang nghiệm thu. GitHub Pages phục vụ tệp tĩnh. Thay đổi trong Sobi Core 1.5.0 không tự xuất lại HTML demo.
 
 **Điều phối báo giá.** Lần kiểm tra trên WordPress ngày 18/12/2026 ghi nhận luồng tự động đang tắt. [Hướng dẫn cho quản trị viên](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md). Bộ thử hai chat và nút xác nhận giao chỉ có trong WordPress.

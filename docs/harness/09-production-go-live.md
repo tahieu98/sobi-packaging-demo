@@ -1,5 +1,9 @@
 # 09 · Quy chuẩn giao diện và dữ liệu sau go-live
 
+## Order 81 · Local publishing boundary · 22/12/2026
+
+WordPress REST feasibility được ghi trong [repo source docs](https://github.com/tahieu98/sobi-packaging/tree/main/docs/local-wordpress-publisher). Công cụ desktop dự kiến ghi draft lên website production sau review. Bản demo static không subscribe CMS changes. Khi export nội dung sang HTML, kiểm tra riêng theo Order 81 của workspace harness chủ dự án. Chưa có publishing UI hoặc CMS/demo sync để nghiệm thu.
+
 Cập nhật 16/12/2026 từ v8/Order 72, v9/Order 73 và kiểm tra live chỉ đọc. [Hồ sơ production](https://github.com/tahieu98/sobi-packaging/blob/main/go-live-process-details/README.md) phân biệt bước đã triển khai, bằng chứng và hạng mục còn mở.
 
 ## Schema và thị trường · 21/12/2026
