@@ -216,3 +216,5 @@ python tools/verify_static.py --port 4173 --video-source 'G:/laragon/www/sobi-pa
 ```
 
 [Kết quả kiểm tra tĩnh](docs/static-verification.json) phân biệt 88 trang nội dung và 78 trang chuyển hướng. Mỗi trang nội dung có một H1. Liên kết trên từng trang chuyển hướng phải dẫn trực tiếp tới trang nội dung. Kiểm tra này chỉ áp dụng cho bản tĩnh, không đánh giá bảo mật của WordPress.
+
+[Mẫu tương tác Order 87](docs/order-87/index.html) · Mở trực tiếp trên nhánh order-87-local để thử đổi mã, kích thước và ảnh. Giữ riêng khỏi bộ xuất trang chính và GitHub Pages.

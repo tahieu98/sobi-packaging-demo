@@ -32,3 +32,5 @@ flowchart LR
 | Quản trị WordPress | Order 77–79 triển khai hộp thư báo giá, phân công, quyền đọc bảng Sheets và tab người nhận Telegram trong Sobi Core 1.3.3. Từ 1.4.0, plugin bổ sung cấu hình kết nối, giao qua Telegram và ghi nhận phân công vào bảng, thuộc riêng WordPress. Bản 1.4.1 sửa kết nối Telegram và chẩn đoán Sheets. Giao diện demo chỉ trình bày form và kết quả thử trong trình duyệt. [Hướng dẫn quản trị](https://github.com/tahieu98/sobi-packaging/blob/main/docs/quote-operations.md) |
 
 Project Manager dùng demo để duyệt giao diện và tương tác công khai. Khi nghiệm thu quyền theo hồ sơ, lưu báo giá hoặc thông báo, chuyển sang bộ thử WordPress Laragon và biên bản production. AI đọc `AGENTS.md`, xem [phạm vi môi trường](production-boundary.md) rồi chọn đúng nguồn dữ liệu và phạm vi trước khi chạy exporter. Lượt cập nhật tài liệu này đối chiếu cấu trúc repo và hành vi form trong mã hiện có.
+
+[Mẫu tương tác Order 87](order-87/index.html) · Mở trực tiếp trên nhánh order-87-local để thử đổi mã, kích thước và ảnh. Giữ riêng khỏi bộ xuất trang chính và GitHub Pages.

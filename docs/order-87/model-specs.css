@@ -1,0 +1,8 @@
+.sobi-options{display:flex;flex-wrap:wrap;gap:8px}
+.sobi-detail-copy .sobi-options button{min-height:38px;height:auto;line-height:1.4;padding:8px 13px;margin:0;border:1px solid transparent;border-radius:7px;font:inherit;letter-spacing:normal;text-transform:none;box-shadow:none;white-space:normal;cursor:pointer;transition:background-color .16s,color .16s}
+.sobi-detail-copy .sobi-options.is-purple button,.sobi-detail-copy .sobi-options.is-orange button:is(:hover,:focus-visible){background:#2d1947;color:white}
+.sobi-detail-copy .sobi-options.is-orange button,.sobi-detail-copy .sobi-options.is-purple button:is(:hover,:focus-visible){background:#f26921;color:#2d1947}
+.sobi-detail-copy .sobi-options button[aria-pressed=true]{outline:2px solid #2d1947;outline-offset:2px}
+.sobi-detail-copy .sobi-options button:focus-visible{box-shadow:0 0 0 4px white,0 0 0 7px #075596}
+.sobi-detail-copy .sobi-model-current{font-size:14px;color:#2d1947;margin:12px 0 20px}
+@media(max-width:540px){.sobi-detail-copy .sobi-spec-list[data-sobi-models]>div{grid-template-columns:minmax(0,1fr);gap:10px}.sobi-detail-copy .sobi-options button{min-height:44px}}
