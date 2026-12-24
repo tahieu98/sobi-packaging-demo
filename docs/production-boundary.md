@@ -1,5 +1,7 @@
 # Phân biệt demo HTML và website production
 
+**[Order 88 · Biên tập ảnh 2.8.0](order-88/index.html)** · Nhánh order-88 kế thừa order-87-local. Ba tệp HTML, CSS, JS dùng ảnh mẫu trong assets/media. Thử đổi đại diện, gỡ ảnh, đọc lại bản nháp và xem các lần gửi chung một ID. Tải lại trang sẽ đặt lại dữ liệu. Không kết nối CMS.
+
 **[Order 83 · Minh họa Nhập theo tuyến](order-83/index.html)** · 23/12/2026. Ba tệp HTML, CSS và JS độc lập trong docs/order-83/ dùng dữ liệu giả, không đọc tệp, không lưu bản nháp thực và không gọi mạng. Không đổi trang cửa hàng. [Nguồn Desktop và nghiệm thu](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-83.md).
 
 **[Order 82 · Publisher 1.1](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-82.md)** cập nhật xác thực ứng dụng Windows và Sobi Core trên hosting. Demo vẫn dùng bản xuất tĩnh. Không đặt biểu mẫu đăng nhập, mã PHP hoặc mật khẩu ứng dụng tại đây.
