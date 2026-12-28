@@ -1,0 +1,34 @@
+# Order 91 — Chọn quy cách và xem ảnh sản phẩm
+
+Cập nhật 28/12/2026 cho WordPress Laragon và demo HTML. Quy tắc này thay phần nút màu so le trong Order 87. Website đang vận hành có quy trình triển khai riêng.
+
+## Trạng thái của nút trong bảng thông số
+
+| Tình huống | Hiển thị và hành vi |
+| --- | --- |
+| Chỉ có một giá trị | Hiển thị văn bản, giữ nguyên chữ thường trong g/m². Không tạo nút chọn giả. |
+| Có nhiều giá trị | Nút nền trong suốt, chữ #2d1947, viền 1 px #bcb3c8. Bo góc 7 px, cách 8 px, đệm 8 × 13 px. |
+| Di chuột, nhấn giữ hoặc focus bằng phím | Nền #f26921, chữ #2d1947, chuyển màu 160 ms. Khi nhả tay, hủy chạm hoặc rời nút, bỏ trạng thái chạm. |
+| Đang chọn | Viền ngoài tím 2 px cách nút 2 px, aria-pressed=true. Focus bàn phím thêm vòng xanh #075596 với khoảng trắng. |
+| Không khớp hoặc hết hàng | Thuộc tính disabled, chữ #756c80, viền #d8d2de. Hai đường chéo đỏ #cc2135 tạo dấu X, cách mép 3 px. Nhãn đọc màn hình kèm nguyên nhân. Không đổi màu khi trỏ, không đổi lựa chọn khi bấm. |
+
+Nút cao tối thiểu 38 px, tăng lên 44 px ở chiều rộng đến 540 px. Nhãn nằm trên các nút ở màn hình nhỏ. Cho phép xuống dòng, không cắt số đo. Trên desktop từ 850 px, khung ảnh bám theo cuộn trong vùng chi tiết khi sản phẩm dùng bảng mới.
+
+## Quan hệ và thứ tự thao tác
+
+- SM có một mã chung và hai cỡ. Chỉ kích thước là nút. Giá lấy theo cỡ. Không dùng chuỗi mã hiển thị để tra giá.
+- CSH chọn chất liệu, kích thước, rồi ruy băng. Có thể dùng mã thay cho cỡ khi hai cột tương ứng một-một. Đổi chất liệu giữ cỡ và màu nơ nếu còn hợp lệ. Chọn Kraft khi đang ở CSH00 sẽ chuyển sang cỡ khả dụng, gạch chéo cả CSH00 và 11 × 6 × 11 cm. Chọn lại Ivory để mở khóa.
+- Đổi màu bằng cách đổi chất liệu. Đổi quai và định lượng bằng cách đổi cỡ. Nút đang khớp có viền tím. Giá trị còn lại bị khóa. Dòng hiện hành và khung giá thông báo thay đổi. Bảng tư vấn lưu một lựa chọn mới nhất cho mỗi sản phẩm.
+- Trong CMS, khai báo thứ tự tham chiếu rồi nhân bản hoặc cập nhật hàng loạt. Bảng cuộn ngang, cố định cột mã và hàng tiêu đề. Khi nhập sai hoặc trùng tổ hợp phải có thông báo và giữ bảng đã lưu.
+
+## Khung ảnh
+
+Khung vuông dùng object-fit contain, bo góc 22 px. Bỏ phần tử giả tạo vòng tròn 58 px phía trên trái. Giữ nút tròn trắng 44 × 44 px, cách phải và dưới 16 px. Hai mũi tên chéo tím hướng ra ngoài trong vùng 16 × 16 px. Demo dùng SVG độc lập. Giữ mở phóng to, phím Escape, chuyển ảnh và cuộn dải ảnh nhỏ.
+
+## Bằng chứng đối chiếu
+
+- [Khung ảnh và thông số ở 1440 px](order-91/gallery-1440.png)
+- [Nút CSH ở 1440 px](order-91/csh-1440.png) và [390 px](order-91/csh-390.png). Đang chọn CSH05 và trỏ vào CSH06.
+- [Tham chiếu và chỉnh hàng loạt trong CMS](order-91/cms.png)
+
+Đã đối chiếu Laragon và bản tĩnh ở 320, 390, 768, 1024, 1440 px, gồm kiểm tra thao tác chạm trên Chromium. Khi thay CSS hoặc tập tin xuất, kiểm tra cả bài cũ không có ma trận, bài SM và bài CSH.

@@ -15,6 +15,7 @@ import json, re, shutil, posixpath, datetime, hashlib, argparse
 
 parser = argparse.ArgumentParser(description=__doc__)
 export_mode = parser.add_mutually_exclusive_group()
+export_mode.add_argument('--sync-order-91', action='store_true', help='Sync reviewed CSH and SM product pages, their groups and matrix assets.')
 export_mode.add_argument('--only', action='append', default=[], help='Export this route only; repeat for a batch. Preserve other page bodies and existing catalogue/blog data.')
 export_mode.add_argument('--contacts-only', action='store_true', help='Refresh shared contact blocks from the public WordPress homepage.')
 export_mode.add_argument('--sync-catalogue', action='store_true', help='Refresh the public catalogue, products and category navigation.')
@@ -34,6 +35,8 @@ selected_routes = set(args.only)
 OUT = Path(__file__).resolve().parents[1]
 SITE = 'http://sobi-packaging.test/'
 RUNTIME = Path('/Applications/XAMPP/sobi-packaging/website')
+if args.sync_order_91:
+    RUNTIME = Path('G:/laragon/www/sobi-packaging')
 THEME = RUNTIME / 'wp-content/themes/sobi-flatsome/assets'
 MARKER = '__SOBI_ROOT__'
 MEDIA = set()
@@ -307,6 +310,8 @@ def install_assets(doc, path):
         catalogue_styles = ['assets/theme/product-category.css', 'assets/theme/catalog-pages.css', 'assets/theme/ux-layouts.css']
     if doc.select_one('.sobi-archive, .sobi-catalogue-facets'):
         catalogue_styles.append('assets/theme/category-archive.css')
+    if doc.select_one('[data-sobi-models]'):
+        catalogue_styles.append('assets/theme/model-specs.css')
     if doc.select_one('.sobi-article-toc'):
         catalogue_styles.append('assets/theme/blog-toc.css')
     for asset in [*STYLE_FILES, *catalogue_styles]:
@@ -318,6 +323,8 @@ def install_assets(doc, path):
         else:
             doc.head.append(link)
     scripts = list(SCRIPT_FILES)
+    if doc.select_one('[data-sobi-models]'):
+        scripts.append('assets/theme/model-specs.js')
     if doc.select_one('.sobi-archive'):
         scripts.extend(['assets/js/category-archive.js', 'assets/theme/category-archive.js'])
     if doc.select_one('.sobi-toc-sticky'):
@@ -765,7 +772,7 @@ def sync_catalogue():
         snapshots = dict(zip(paths, pool.map(lambda path: soup(fetch_bytes(SITE + path)), paths)))
 
     for name in ('sobi.css', 'conversion.css', 'home-audit.css', 'product-category.css', 'catalog-pages.css',
-                 'category-archive.css', 'ux-layouts.css', 'category-archive.js', 'quote-list.js', 'sobi.js'):
+                 'category-archive.css', 'ux-layouts.css', 'category-archive.js', 'quote-list.js', 'model-specs.js', 'model-specs.css', 'sobi.js'):
         content = fetch_bytes(SITE + PUBLIC_THEME + name)
         if name == 'sobi.js':
             (OUT / 'assets/js/sobi.js').write_bytes(make_demo_script(content.decode('utf-8')).encode('utf-8'))
@@ -1080,7 +1087,114 @@ def sync_banner():
     print('Campaign synced on the homepage. Updated shared asset versions.')
 
 
+def sync_order_91():
+    """Use public markup only. Limit changes to these two products and their listings."""
+    products = ['san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/', 'san-pham/lab87-tui-hop-qua-tang-co-cua-so-mica/']
+    archives = ['hop-giay-mem/', 'hop-giay-mem/hop-giay/', 'tui-giay/', 'tui-giay/tui-co-cua-so/']
+    paths = products + archives + ['san-pham/']
+    manifest_file = OUT/'docs/content-manifest.json'
+    manifest = json.loads(manifest_file.read_bytes())
+    known.update(path.removesuffix('index.html') for path in manifest['pages'])
+    known.update(products)
+    with ThreadPoolExecutor(3) as pool:
+        sources = dict(zip(paths, pool.map(lambda p: soup(fetch_bytes(SITE+p)), paths)))
+    data_file = OUT/'assets/js/data.js'
+    data = json.loads(data_file.read_text('utf8').split(' = ',1)[1].strip().rstrip(';'))
+    search = {entry['route']: entry for entry in data['search']}
+    catalog = sources['san-pham/']
+    cards = {}
+    urls = list(dict.fromkeys(a['href'] for a in catalog.select('.sobi-catalog .sobi-pagination a[href]') if '?' in a['href']))
+    with ThreadPoolExecutor(3) as pool:
+        for page in [catalog, *pool.map(lambda url: soup(fetch_bytes(url)), urls)]:
+            for card in page.select('.sobi-catalog .sobi-product-card'):
+                key = route(card.select_one('.sobi-product-card-link')['href'])
+                if key in known:
+                    cards[key] = card
+    if set(cards) != {p['route'] for p in data['products']} | set(products):
+        raise ValueError('Catalogue changed beyond the approved products. Review routes.')
+    data['products'] = [{'route':key, 'title':card.select_one('h2,h3').get_text(strip=True),
+        'code':card.select_one('.sobi-product-code').get_text(strip=True) if card.select_one('.sobi-product-code') else '',
+        'html':str(rewrite_tree(soup(str(card)),template=True)), 'options':card.get('data-catalogue-options','').split()}
+        for key,card in cards.items()]
+    template = OUT/'san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html'
+    assets = ['assets/js/data.js','assets/css/base.css']
+    for name in ('catalog-pages.css','quote-list.js','model-specs.css','model-specs.js'):
+        asset = 'assets/theme/'+name
+        (OUT/asset).write_bytes(fetch_bytes(SITE+PUBLIC_THEME+name).replace(b'\r\n',b'\n'))
+        assets.append(asset)
+    for path, source in sources.items():
+        output = OUT/path/'index.html'
+        doc = soup((template if path in products else output).read_bytes())
+        main = source.select_one('main')
+        if path in products and not main.select_one('[data-sobi-models]'):
+            raise ValueError('Expected a matrix on '+path)
+        if path in archives:
+            grid = main.select_one('#sobi-archive-results .sobi-product-grid')
+            def archive_cards(page):
+                return page.select('#sobi-archive-results .sobi-product-card')
+            def pages(first):
+                yield first
+                for link in first.select('#sobi-archive-results .sobi-pagination a.page-numbers:not(.next):not(.prev)'):
+                    yield soup(fetch_bytes(link['href'].split('#')[0]))
+            for page in pages(main):
+                if page is not main:
+                    for card in archive_cards(page):
+                        grid.append(card.extract())
+            rank = {}
+            for page in pages(soup(fetch_bytes(SITE+path+'?sort=popular'))):
+                for card in archive_cards(page):
+                    rank[card.select_one('.sobi-product-card-link')['href']] = len(rank)
+            exposed = {f"{c['name'].removesuffix('[]')}={c['value']}" for c in main.select('.sobi-archive-options input[type=checkbox]')}
+            for card in archive_cards(main):
+                tokens = card.attrs.pop('data-catalogue-options','').split()
+                card['data-archive-options'] = ' '.join(v for v in tokens if v in exposed)
+                card['data-archive-order'] = str(rank[card.select_one('.sobi-product-card-link')['href']])
+            for node in main.select('#sobi-archive-results .sobi-pagination'):
+                node.decompose()
+        search[path] = {'route':path, 'title':main.select_one('h1').get_text(' ',strip=True), 'text':main.get_text(' ',strip=True)[:25000]}
+        stabilize_builder_ids(main, 'sobi-demo-layout')
+        for tag in main.select('script, #wpadminbar, .post-edit-link, link, meta'):
+            tag.decompose()
+        prepare_catalogue_accordions(main)
+        for link in main.select('.sobi-article-share a[href*="facebook.com/sharer/"]'):
+            link['data-demo-share'] = 'facebook'
+            link['href'] = 'https://www.facebook.com/sharer/sharer.php'
+        doc.select_one('main').replace_with(rewrite_tree(main,path))
+        doc.title.string = source.title.get_text() + ' · Demo'
+        doc.body['class'] = [*source.body.get('class',[]), 'sobi-static-demo']
+        doc.select_one('meta[name=sobi-route]')['content'] = path
+        description = source.select_one('meta[name=description]')
+        doc.select_one('meta[name=description]')['content'] = description.get('content','') if description else ''
+        for tag in doc.select('head link[rel="stylesheet"], script[src]'):
+            tag.decompose()
+        install_assets(doc,path)
+        html = render_static_html(doc)
+        if 'sobi-packaging.test' in html:
+            raise RuntimeError('Unexpected local link in '+path)
+        output.parent.mkdir(parents=True,exist_ok=True)
+        output.write_bytes(html.encode())
+    data['search'] = list(search.values())
+    data_file.write_bytes(('window.SOBI_DATA = '+json.dumps(data,ensure_ascii=False).replace('<','\\u003c')+';\n').encode())
+    manifest['pages'] = sorted(set(manifest['pages']) | {p+'index.html' for p in products})
+    manifest['products'] = len(cards)
+    manifest['media_files'] = sum(p.is_file() for p in (OUT/'assets/media').rglob('*'))
+    manifest['order_91'] = paths
+    manifest_file.write_bytes((json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode())
+    for asset in assets:
+        version = hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
+        for path in manifest['pages']:
+            page = OUT/path
+            raw = page.read_bytes()
+            updated = re.sub(re.escape(asset.encode())+rb'\?v=[a-f0-9]+', (asset+'?v='+version).encode(),raw)
+            if updated != raw:
+                page.write_bytes(updated)
+    print('Synced',len(cards),'products and',len(paths),'routes.')
+
+
 known = set()
+if args.sync_order_91:
+    sync_order_91()
+    raise SystemExit(0)
 if args.sync_banner:
     sync_banner()
     raise SystemExit(0)

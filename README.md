@@ -1,5 +1,7 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+**[Order 91 — Hộp CSH và túi SM](docs/order-91.md)**. Bảng chọn theo thuộc tính, khóa tổ hợp không hợp lệ và đồng bộ biểu tượng phóng to trên 35 bài sản phẩm. Bản tĩnh lấy từ Laragon.
+
 **[Giá theo mẫu và thông số tùy chỉnh](docs/order-90/index.html)** · 25/12/2026. Chọn SM01 hoặc SM02 theo mã, kích thước hay định lượng. Giá minh họa tĩnh, không kết nối CMS. [Hướng dẫn WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/model-pricing.md).
 
 **[Order 88 · Biên tập ảnh 2.8.0](docs/order-88/index.html)** · Nhánh order-88 kế thừa order-87-local. Ba tệp HTML, CSS, JS dùng ảnh mẫu trong assets/media. Thử đổi đại diện, gỡ ảnh, đọc lại bản nháp và xem các lần gửi chung một ID. Tải lại trang sẽ đặt lại dữ liệu. Không kết nối CMS.

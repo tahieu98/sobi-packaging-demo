@@ -1,7 +1,27 @@
 .sobi-options{display:flex;flex-wrap:wrap;gap:8px}
+.sobi-detail-copy .sobi-spec-list dd{text-transform:none}
+.sobi-detail-copy .sobi-spec-list button{scroll-margin-block:110px}
+@media(min-width:850px){
+  .sobi-detail-grid:has([data-axes]:not([data-axes=""])) {align-items:start}
+  .sobi-detail-grid:has([data-axes]:not([data-axes=""])) .sobi-detail-media{position:sticky;top:clamp(0px,100vh - min(48vw,630px) - 108px,96px)}
+}
 .sobi-detail-copy .sobi-options button{min-height:38px;height:auto;line-height:1.4;padding:8px 13px;margin:0;border:1px solid transparent;border-radius:7px;font:inherit;letter-spacing:normal;text-transform:none;box-shadow:none;white-space:normal;cursor:pointer;transition:background-color .16s,color .16s}
-.sobi-detail-copy .sobi-options.is-purple button,.sobi-detail-copy .sobi-options.is-orange button:is(:hover,:focus-visible){background:#2d1947;color:white}
-.sobi-detail-copy .sobi-options.is-orange button,.sobi-detail-copy .sobi-options.is-purple button:is(:hover,:focus-visible){background:#f26921;color:#2d1947}
+.sobi-detail-copy .sobi-options button{position:relative;background:transparent;color:#2d1947;border-color:#bcb3c8}
+@media (hover:hover){
+  .sobi-detail-copy .sobi-options button:enabled:hover{background:#f26921;color:#2d1947}
+}
+.sobi-detail-copy .sobi-options button:enabled:is(:active,:focus-visible,.is-touching){background:#f26921;color:#2d1947}
+.sobi-detail-copy .sobi-options button:disabled{cursor:not-allowed;opacity:1;background:transparent;color:#756c80;border-color:#d8d2de;box-shadow:none}
+.sobi-detail-copy .sobi-options button:disabled::after{
+  content:"";position:absolute;inset:3px;pointer-events:none;
+  background:linear-gradient(to top right,transparent calc(50% - .8px),#cc2135b8 50%,transparent calc(50% + .8px)),
+             linear-gradient(to bottom right,transparent calc(50% - .8px),#cc2135b8 50%,transparent calc(50% + .8px));
+}
+.sobi-detail-copy .sobi-options button[aria-pressed=true]:disabled::after{content:none}
+.sobi-detail-copy .sobi-options button[aria-pressed=true]:disabled{color:#2d1947}
+/* Also neutralize the original decoration on older installations of the theme. */
+.sobi-detail-media .sobi-gallery-open::before{content:none}
+.sobi-detail-copy .sobi-model-current strong{overflow-wrap:anywhere}
 .sobi-detail-copy .sobi-options button[aria-pressed=true]{outline:2px solid #2d1947;outline-offset:2px}
 .sobi-detail-copy .sobi-options button:focus-visible{box-shadow:0 0 0 4px white,0 0 0 7px #075596}
 .sobi-detail-copy .sobi-model-current{font-size:14px;color:#2d1947;margin:12px 0 20px}

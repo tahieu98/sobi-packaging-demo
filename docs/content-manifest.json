@@ -47,6 +47,7 @@
     "lien-he/index.html",
     "quy-trinh/index.html",
     "sample-page/index.html",
+    "san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/index.html",
     "san-pham/bo-tui-cua-so-qua-tang/index.html",
     "san-pham/demo-bao-bi-gap-theo-kich-thuoc-bo-qua/index.html",
     "san-pham/demo-giay-kraft-cuon-nau/index.html",
@@ -74,6 +75,7 @@
     "san-pham/demo-tui-tet-dung-hop-hat/index.html",
     "san-pham/index.html",
     "san-pham/kraft-quai-xoan-sgd01/index.html",
+    "san-pham/lab87-tui-hop-qua-tang-co-cua-so-mica/index.html",
     "san-pham/tui-cua-so-csh01/index.html",
     "san-pham/tui-cua-so-tcs02/index.html",
     "san-pham/tui-giay-mau/index.html",
@@ -91,10 +93,10 @@
     "tui-tet/index.html",
     "ve-sobi/index.html"
   ],
-  "products": 33,
+  "products": 35,
   "blog_posts": 18,
   "categories": 3,
-  "media_files": 189,
+  "media_files": 312,
   "video": [
     {
       "file": "assets/media/2026/11/sobi-san-xuat-1080p.mp4",
@@ -183,5 +185,14 @@
     "san-pham/tui-kraft-cho-tiem-hoa/",
     "san-pham/tui-tet/"
   ],
-  "product_categories": 17
+  "product_categories": 17,
+  "order_91": [
+    "san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/",
+    "san-pham/lab87-tui-hop-qua-tang-co-cua-so-mica/",
+    "hop-giay-mem/",
+    "hop-giay-mem/hop-giay/",
+    "tui-giay/",
+    "tui-giay/tui-co-cua-so/",
+    "san-pham/"
+  ]
 }

@@ -1,5 +1,7 @@
 # Order 87 · Chuẩn tương tác thử nghiệm · 24/12/2026
 
+**[Order 91 — Chọn quy cách và xem ảnh](14-order-91.md)** cập nhật ngày 28/12/2026. Dùng thứ tự tham chiếu theo sản phẩm, nền trong suốt, dấu X đỏ khi khóa và biểu tượng phóng to 16 px. Quy tắc này thay màu so le và yêu cầu mỗi dòng một mã trong bản thử cũ.
+
 Phạm vi gồm Sobi Publisher Lab, website Laragon và demo tĩnh. Chờ duyệt thủ công trước khi phát hành. Không đồng bộ lên hosting.
 
 ## Thông số sản phẩm

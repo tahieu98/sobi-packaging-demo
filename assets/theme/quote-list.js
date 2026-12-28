@@ -86,7 +86,7 @@
     });
     group.setAttribute('aria-label', item.title);
     heading.append(title);
-    if (item.sku) heading.append(element('span', 'SKU ' + item.sku, 'sobi-line-sku'));
+    if (item.sku) heading.append(element('span', (item.variant ? 'Mẫu ' : 'SKU ') + item.sku, 'sobi-line-sku'));
     heading.append(remove);
     group.append(heading);
     const field = (key, label, placeholder) => {
@@ -135,6 +135,12 @@
     const title = (card || button.closest('.sobi-detail-copy'))?.querySelector('h1,h2,h3');
     if (!title || !Number.isSafeInteger(id)) return;
     const selected = items.some(item => item.id === id);
+    if (selected && !card && button.closest('.sobi-detail-copy')?.querySelector('[data-sobi-models]')) {
+      const previous = items.find(item => item.id === id);
+      const backup = {...previous};
+      setVariant(previous, button);
+      if (!save()) { items[items.indexOf(previous)] = backup; return; }
+    }
     if (!selected) {
       if (items.length >= maxItems) {
         event.preventDefault();
@@ -142,7 +148,9 @@
         return;
       }
       const url = card ? card.querySelector('.sobi-product-card-link').href : location.href.split(/[?#]/)[0];
-      items.push({id, url, title: title.textContent.trim(), sku: button.dataset.sku || ''});
+      const item = {id, url, title: title.textContent.trim()};
+      setVariant(item, button);
+      items.push(item);
       if (!save()) {
         items.pop();
         return;
@@ -156,6 +164,19 @@
       location.assign(destination.href);
     }
   });
+  function setVariant(item, button) {
+    item.sku = button.dataset.sku || '';
+    const variant = button.dataset.variant;
+    if (!variant) return;
+    const note = item.note || '';
+    const previous = item.variant && note.startsWith(item.variant + '\n') ? item.variant + '\n' : item.variant;
+    const custom = previous && (note === previous || previous.endsWith('\n') && note.startsWith(previous))
+      ? note.slice(previous.length) : note;
+    item.variant = variant;
+    const combined = [variant, custom].filter(Boolean).join('\n');
+    if (combined.length <= 1000) item.note = combined;
+    else window.alert('Ghi chú quá dài để thêm quy cách. Vui lòng kiểm tra ghi chú trước khi gửi.');
+  }
   forms.forEach(form => form.addEventListener('sobi:quote-stored', () => {
     items = [];
     save();
