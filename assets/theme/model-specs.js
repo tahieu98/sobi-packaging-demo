@@ -15,17 +15,17 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   });
   const axes = (list.dataset.axes || '').split(',').map(key => groups.find(g => g.field === key)).filter(Boolean);
   const matrix = !!list.dataset.axes;
-  // A one-to-one code/size mapping allows the same selection from either row.
+  // A public code can select the equivalent axis, e.g. material or size.
   function priority(group) {
     if (group.field === 'code' && !axes.includes(group)) {
-      const size = axes.find(g => g.field === 'size');
-      if (size && models.every((_,i) => size.byRow[i].ids.join() === group.byRow[i].ids.join())) return axes.indexOf(size);
+      return axes.findIndex(axis => models.every((_,i) =>
+        axis.byRow[i].ids.join() === group.byRow[i].ids.join()));
     }
     return axes.indexOf(group);
   }
   for (const group of groups) group.rank = priority(group);
 
-  function choose(index, clickedButton) {
+  function choose(index) {
     const {code,price} = models[index];
     const amount = box.querySelector('.sobi-model-price strong');
     if (amount) amount.textContent = price;
@@ -42,8 +42,6 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
           best == null || score(i) > score(best) ? i : best, null);
         button.disabled = option.target == null;
         button.setAttribute('aria-pressed', String(selected));
-        // Keep explicit choices highlighted until this field changes, including automatic changes.
-        if (!selected || button === clickedButton) button.classList.toggle('is-confirmed', selected);
         const reason = !available.length && (valid.length || ids.every(i => models[i].out)) ? 'Hết hàng' : 'Không phù hợp với lựa chọn hiện tại';
         button.title = button.disabled ? reason : '';
         button.setAttribute('aria-label', button.textContent + (button.disabled ? '. ' + reason : ''));
@@ -67,7 +65,7 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   for (const group of groups) for (const option of group.options) {
     const {button} = option;
     button.addEventListener('click', () => {
-      if (!button.disabled && option.target != null) choose(option.target, button);
+      if (!button.disabled && option.target != null) choose(option.target);
     });
     button.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'mouse' && !button.disabled) button.classList.add('is-touching');

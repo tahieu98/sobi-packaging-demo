@@ -2,7 +2,7 @@
 
 Ngày 28/12/2026. Hai bài công khai từ Laragon được xuất vào [danh mục tĩnh](../san-pham/index.html), cùng chỉ mục tìm kiếm và bốn trang nhóm liên quan. Danh mục hiện có 35 sản phẩm. Các minh họa trong docs/order-87 và docs/order-90 giữ dữ liệu thử cũ.
 
-- [Bộ hộp CSH](../san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/index.html) có 9 ảnh, 7 kích thước, 13 cặp giấy và cỡ, 26 tổ hợp tính cả màu ruy băng. Chọn Kraft để kiểm tra mã CSH00 và kích thước đầu bị khóa. Chọn CSH05 để xem giấy 350 g/m², quai đen và hai màu nơ.
+- [Bộ hộp CSH](../san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/index.html) có 9 ảnh, 7 kích thước, 13 cặp giấy và cỡ, 26 tổ hợp tính cả màu ruy băng. Order 93 đồng bộ mã mẫu với chất liệu. Chọn CSH Kraft để khóa cỡ 11 × 6 × 11 cm. Chọn 26 × 12 × 20 cm để xem giấy 350 g/m², quai đen và hai màu nơ. Mỗi trường có sẵn một lựa chọn nền cam.
 - [Túi SM họa tiết Noel](../san-pham/lab87-tui-hop-qua-tang-co-cua-so-mica/index.html) dùng một mã chung và hai cỡ. Giá để liên hệ.
 - [Bài Kraft cũ](../san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html) dùng chung khung ảnh đã bỏ vòng trang trí. Nút phóng to có hai mũi tên 16 px.
 - [Quy chuẩn và ảnh kiểm tra](harness/14-order-91.md). [Cấu hình CMS và phân tích tải](https://github.com/tahieu98/sobi-packaging/blob/main/docs/order-91.md).

@@ -197,6 +197,27 @@
   border: 1px solid var(--sobi-gallery-border);
   border-radius: 50%;
 }
+.sobi-detail-media .sobi-gallery-series {
+  display: block;
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+}
+.sobi-detail-media .sobi-gallery-series > span {
+  position: absolute;
+  inset: 25.4% auto auto 6.4%;
+  width: 27.7%;
+  height: 8.4%;
+  display: grid;
+  place-items: center;
+  border-radius: 4cqw 1cqw;
+  background: #f26921;
+  color: #fff;
+  font: italic 800 5cqw/1 sans-serif;
+  letter-spacing: .15cqw;
+  pointer-events: none;
+}
 .sobi-gallery-thumbs {
   display: flex;
   align-items: flex-start;

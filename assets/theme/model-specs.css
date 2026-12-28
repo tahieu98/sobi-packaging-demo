@@ -1,4 +1,6 @@
 .sobi-options{display:flex;flex-wrap:wrap;gap:8px}
+/* Flatsome applies opacity .8 to dl, including its buttons and text. */
+.sobi-detail-copy dl.sobi-spec-list{opacity:1}
 .sobi-detail-copy .sobi-spec-list dd{text-transform:none}
 .sobi-detail-copy .sobi-spec-list button{scroll-margin-block:110px}
 @media(min-width:850px){
@@ -10,7 +12,7 @@
 @media (hover:hover){
   .sobi-detail-copy .sobi-options button:enabled:hover{background:#f26921;color:#2d1947}
 }
-.sobi-detail-copy .sobi-options button:enabled:is(:active,:focus-visible,.is-touching,.is-confirmed){background:#f26921;color:#2d1947}
+.sobi-detail-copy .sobi-options button:enabled:is(:active,:focus-visible,.is-touching,[aria-pressed=true]){background:#f26921;color:#2d1947}
 .sobi-detail-copy .sobi-options button:disabled{cursor:not-allowed;opacity:1;background:transparent;color:#756c80;border-color:#d8d2de;box-shadow:none}
 .sobi-detail-copy .sobi-options button:disabled::after{
   content:"";position:absolute;inset:3px;pointer-events:none;
