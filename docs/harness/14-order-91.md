@@ -9,10 +9,17 @@ Cập nhật 28/12/2026 cho WordPress Laragon và demo HTML. Quy tắc này thay
 | Chỉ có một giá trị | Hiển thị văn bản, giữ nguyên chữ thường trong g/m². Không tạo nút chọn giả. |
 | Có nhiều giá trị | Nút nền trong suốt, chữ #2d1947, viền 1 px #bcb3c8. Bo góc 7 px, cách 8 px, đệm 8 × 13 px. |
 | Di chuột, nhấn giữ hoặc focus bằng phím | Nền #f26921, chữ #2d1947, chuyển màu 160 ms. Khi nhả tay, hủy chạm hoặc rời nút, bỏ trạng thái chạm. |
-| Đang chọn | Viền ngoài tím 2 px cách nút 2 px, aria-pressed=true. Focus bàn phím thêm vòng xanh #075596 với khoảng trắng. |
+| Cấu hình ban đầu | Nền trong suốt. Giá trị hiện hành có viền ngoài tím 2 px cách nút 2 px và aria-pressed=true. Focus bàn phím thêm vòng xanh #075596 với khoảng trắng. |
+| Đã bấm chọn (Order 92) | Giữ nền #f26921 và chữ #2d1947 sau khi rời chuột, nhấc tay hoặc chuyển focus. Áp dụng cả khi xác nhận lại giá trị ban đầu. Đổi giá trị bằng chuột, chạm hoặc bàn phím sẽ bỏ nền cam của lựa chọn cũ trong cùng trường. |
 | Không khớp hoặc hết hàng | Thuộc tính disabled, chữ #756c80, viền #d8d2de. Hai đường chéo đỏ #cc2135 tạo dấu X, cách mép 3 px. Nhãn đọc màn hình kèm nguyên nhân. Không đổi màu khi trỏ, không đổi lựa chọn khi bấm. |
 
 Nút cao tối thiểu 38 px, tăng lên 44 px ở chiều rộng đến 540 px. Nhãn nằm trên các nút ở màn hình nhỏ. Cho phép xuống dòng, không cắt số đo. Trên desktop từ 850 px, khung ảnh bám theo cuộn trong vùng chi tiết khi sản phẩm dùng bảng mới.
+
+### Order 92 — Màu sau khi chọn
+
+Chỉ nút khách đã xác nhận mới giữ nền cam. Khi đổi trường khác, giữ màu nếu lựa chọn còn hợp lệ. Nếu hệ thống tự đổi cỡ do chuyển từ Ivory sang Kraft, bỏ màu của cỡ cũ và giữ dấu X cho cỡ bị khóa. Tải lại trang sẽ trở về trạng thái ban đầu.
+
+[Ảnh SM khi đã chọn cỡ thứ hai và rời chuột](order-92/sm.png)
 
 ## Quan hệ và thứ tự thao tác
 

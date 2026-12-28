@@ -10,7 +10,7 @@
 @media (hover:hover){
   .sobi-detail-copy .sobi-options button:enabled:hover{background:#f26921;color:#2d1947}
 }
-.sobi-detail-copy .sobi-options button:enabled:is(:active,:focus-visible,.is-touching){background:#f26921;color:#2d1947}
+.sobi-detail-copy .sobi-options button:enabled:is(:active,:focus-visible,.is-touching,.is-confirmed){background:#f26921;color:#2d1947}
 .sobi-detail-copy .sobi-options button:disabled{cursor:not-allowed;opacity:1;background:transparent;color:#756c80;border-color:#d8d2de;box-shadow:none}
 .sobi-detail-copy .sobi-options button:disabled::after{
   content:"";position:absolute;inset:3px;pointer-events:none;
