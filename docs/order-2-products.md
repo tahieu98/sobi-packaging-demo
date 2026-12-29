@@ -25,6 +25,7 @@ Mở **Đơn giá theo số lượng và chú thích giá**. Bấm **+ Thêm m�
 - Bảng riêng của tổ hợp thay toàn bộ bảng chung. Áp dụng mốc lớn nhất không vượt số lượng khách nhập. Dưới mốc đầu dùng Giá của dòng, kế đến giá WooCommerce hoặc Liên hệ. Mốc 1 thay giá cơ sở.
 - Ví dụ kiểm thử với mốc 1, 1.000, 10.000 và đơn giá tương ứng 100.000, 86.000, 68.000 đồng. Khi đặt 9.999 cái, đơn giá là 86.000 đồng. Không lưu các giá thử vào danh mục.
 - Tích **Hiện chú thích dưới giá sản phẩm**, nhập số lượng và lời nhắn tối đa 500 ký tự. Dùng `{qty}` để đưa số lượng vào câu. Để trống lời nhắn để dùng câu mặc định. Hệ thống thêm nhãn đỏ **Chú ý**. Số lượng của thông báo độc lập với bảng giá.
+- Chú thích đã bật cho CSH và SM trên Laragon và bản demo. Vì cả hai đang hiển thị **Liên hệ**, lời nhắn mời khách liên hệ trực tiếp khi đặt số lượng lớn. Khi công bố giá bán lẻ, dùng lại `{qty}` trong lời nhắn để hiển thị mốc số lượng.
 - Giá là thông tin tham khảo trên trình duyệt. Khi khách đổi kích thước, form chuyển về tư vấn giá riêng. Báo giá không thay giá thanh toán WooCommerce, không trừ kho và không tin giá từ trình duyệt làm đơn giá chốt.
 
 ## Chuẩn kích thước
