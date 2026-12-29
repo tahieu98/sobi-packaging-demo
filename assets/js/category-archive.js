@@ -108,7 +108,7 @@
   const cards = [...(grid?.querySelectorAll('.sobi-product-card') ?? [])];
   const matching = cards.filter(card => {
     const name = card.querySelector('h2').textContent;
-    const code = card.querySelector('.sobi-product-code')?.textContent ?? '';
+    const code = card.querySelector('[data-sku]')?.dataset.sku || card.querySelector('.sobi-product-code')?.textContent || '';
     const options = new Set(card.dataset.archiveOptions.split(' '));
     return normalize(name + ' ' + code).includes(normalize(search))
       && [...selected.values()].every(group => group.some(value => options.has(value)));

@@ -1,5 +1,7 @@
 # Order 93 — Chọn quy cách và xem ảnh sản phẩm
 
+> [Order 2 · Thông số và báo giá](15-order-2-products.md) cập nhật cách hiển thị CSH, thứ tự kích thước và đơn giá.
+
 Cập nhật 28/12/2026 cho WordPress Laragon và demo HTML. Quy tắc này thay phần nút màu so le trong Order 87. Website đang vận hành có quy trình triển khai riêng.
 
 ## Trạng thái của nút trong bảng thông số

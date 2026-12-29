@@ -155,7 +155,7 @@
       const button=form.querySelector('[type="submit"]');const label=button.innerHTML;
       button.disabled=true;button.textContent='Đang mô phỏng...';form.setAttribute('aria-busy','true');
       setTimeout(()=>{
-        const fields=[['Loại bao bì',values.get('category')],['Kích thước',`${values.get('length')} × ${values.get('width')} × ${values.get('height')} cm`],['Số lượng',`${Number(values.get('quantity')).toLocaleString('vi-VN')} cái`],['Liên hệ',`${customer} · ${phone}`],['Tỉnh/Thành',values.get('province')],['File đã chọn',[...form.querySelector('[type=file]').files].map(f=>f.name).join(', ')||'Không có']];
+        const fields=[['Loại bao bì',values.get('category')],['Kích thước',`${values.get('height')} × ${values.get('length')} × ${values.get('width')} cm`],['Số lượng',`${Number(values.get('quantity')).toLocaleString('vi-VN')} cái`],['Liên hệ',`${customer} · ${phone}`],['Tỉnh/Thành',values.get('province')],['File đã chọn',[...form.querySelector('[type=file]').files].map(f=>f.name).join(', ')||'Không có']];
         const lines = [...form.querySelectorAll('.sobi-quote-line')];
         if (lines.length) {
           fields.splice(0, 3, ...lines.map(line => {

@@ -1,5 +1,7 @@
 # Order 91 — Quy cách sản phẩm Sobi
 
+> [Order 2 · Cấu hình cột, kích thước và báo giá](order-2-products.md) thay thế hướng dẫn trước đây về thứ tự các chiều, hiển thị CSH và bảng giá.
+
 Ngày 28/12/2026. Hai bài công khai từ Laragon được xuất vào [danh mục tĩnh](../san-pham/index.html), cùng chỉ mục tìm kiếm và bốn trang nhóm liên quan. Danh mục hiện có 35 sản phẩm. Các minh họa trong docs/order-87 và docs/order-90 giữ dữ liệu thử cũ.
 
 - [Bộ hộp CSH](../san-pham/bo-hop-giay-kraft-ivory-co-quai-xach-csh/index.html) có 9 ảnh, 7 kích thước, 13 cặp giấy và cỡ, 26 tổ hợp tính cả màu ruy băng. Order 93 đồng bộ mã mẫu với chất liệu. Chọn CSH Kraft để khóa cỡ 11 × 6 × 11 cm. Chọn 26 × 12 × 20 cm để xem giấy 350 g/m², quai đen và hai màu nơ. Mỗi trường có sẵn một lựa chọn nền cam.

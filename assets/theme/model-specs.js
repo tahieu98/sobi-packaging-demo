@@ -5,6 +5,35 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   if (!box || initial < 0) return;
   const cta = box.querySelector('[data-quote-add]');
   const originalURL = cta?.href;
+  const volume = box.querySelector('[data-volume]');
+  const quantity = volume?.querySelector('input');
+  const amount = box.querySelector('.sobi-model-price strong');
+  let currentModel;
+  function refreshPrice() {
+    const qty = quantity?.valueAsNumber;
+    const valid = quantity && Number.isInteger(qty) && qty >= 1 && qty <= 10000000;
+    let price = currentModel.price;
+    const rates = currentModel.tiers || [];
+    if (volume) {
+      const list = volume.querySelector('ul');
+      list.replaceChildren();
+      const steps = rates.slice();
+      if (rates.length && rates[0].min > 1) steps.unshift({min:1});
+      for (const [i, step] of steps.entries()) {
+        const row = document.createElement('li');
+        const label = step.price == null ? currentModel.price : Number(step.price).toLocaleString('vi-VN') + ' ₫';
+        row.textContent = 'Từ ' + step.min.toLocaleString('vi-VN') + ' cái · ' + label;
+        if (valid && qty >= step.min && qty < (steps[i+1]?.min ?? Infinity)) {
+          row.setAttribute('aria-current','true');
+          price = label;
+        }
+        list.append(row);
+      }
+      if (cta) cta.dataset.quantity = valid ? String(qty) : '';
+    }
+    if (amount) amount.textContent = price;
+  }
+  quantity?.addEventListener('input',refreshPrice);
   const groups = [...list.querySelectorAll('.sobi-options')].map(node => {
     const options = [...node.querySelectorAll('[data-model-ids]')].map(button => ({
       button, ids: button.dataset.modelIds.split(',').map(Number)
@@ -26,9 +55,12 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   for (const group of groups) group.rank = priority(group);
 
   function choose(index) {
-    const {code,price} = models[index];
-    const amount = box.querySelector('.sobi-model-price strong');
-    if (amount) amount.textContent = price;
+    currentModel = models[index];
+    const {code,size,text,tiers,price} = currentModel;
+    for (const el of list.querySelectorAll('[data-spec-text]')) {
+      el.textContent = text[el.dataset.specText] || 'Chưa cung cấp';
+    }
+    refreshPrice();
     for (const group of groups) {
       for (const option of group.options) {
         const {button,ids} = option;
@@ -49,16 +81,23 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
     }
     const details = groups.filter(g => axes.includes(g) && g.field !== 'code')
       .map(g => g.label + ' ' + g.byRow[index].button.textContent);
-    const summary = [code, ...details].join(' · ');
+    const summary = [code, ...details].filter(Boolean).join(' · ');
     const current = box.querySelector('.sobi-model-current strong');
-    if (current) current.textContent = summary;
+    if (current) {
+      current.textContent = summary;
+      current.parentElement.hidden = !summary;
+    }
     const title = box.querySelector('.sobi-eyebrow');
-    if (title) title.textContent = 'SOBI PACKAGING / ' + code;
+    if (title) title.textContent = 'SOBI PACKAGING' + (code ? ' / ' + code : '');
     if (cta) {
       cta.dataset.sku = code;
-      if (matrix) cta.dataset.variant = summary;
+      // Size has a dedicated editable input. Avoid stale size text after customization.
+      cta.dataset.variant = [code,...groups.filter(g=>axes.includes(g) && !['size','code'].includes(g.field))
+        .map(g=>g.label+' '+g.byRow[index].button.textContent)].filter(Boolean).join(' · ');
+      cta.dataset.size = size || '';
+      cta.dataset.rates = JSON.stringify({price,tiers});
       const url = new URL(originalURL);
-      url.searchParams.set('sobi_ma_mau',code);
+      if (code) url.searchParams.set('sobi_ma_mau',code);
       cta.href = url.href;
     }
   }

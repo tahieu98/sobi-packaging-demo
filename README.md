@@ -1,5 +1,7 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+[Order 2 · Cấu hình sản phẩm, kích thước và báo giá](docs/order-2-products.md) · Xuất lại từ Laragon bằng lệnh `python tools/export_demo.py --sync-order-2`.
+
 **[Order 91 — Hộp CSH và túi SM](docs/order-91.md)**. Bảng chọn theo thuộc tính, khóa tổ hợp không hợp lệ và đồng bộ biểu tượng phóng to trên 35 bài sản phẩm. Bản tĩnh lấy từ Laragon.
 
 **[Giá theo mẫu và thông số tùy chỉnh](docs/order-90/index.html)** · 25/12/2026. Chọn SM01 hoặc SM02 theo mã, kích thước hay định lượng. Giá minh họa tĩnh, không kết nối CMS. [Hướng dẫn WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/model-pricing.md).

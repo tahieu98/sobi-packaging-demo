@@ -1,7 +1,16 @@
 .sobi-options{display:flex;flex-wrap:wrap;gap:8px}
 /* Flatsome applies opacity .8 to dl, including its buttons and text. */
 .sobi-detail-copy dl.sobi-spec-list{opacity:1}
+.sobi-detail-copy .sobi-price-notice{margin:12px 0;padding:12px 16px;border:1px solid #f6b389;border-radius:10px;background:#fff0e5;color:#2d1947;font-size:15px;line-height:1.55;font-style:italic;white-space:pre-line;overflow-wrap:anywhere}
+.sobi-detail-copy .sobi-price-notice strong{color:#dc101b}
+.sobi-volume{margin:16px 0 0;color:#2d1947}
+.sobi-volume label{display:flex;align-items:center;justify-content:space-between;gap:10px;color:inherit}
+.sobi-volume label input[type=number]{width:140px;margin:0;height:42px;padding:6px 10px;border-radius:6px;border:1px solid #bcb3c8;box-shadow:none}
+.sobi-volume ul{display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:12px 0;list-style:none}
+.sobi-volume ul li{margin:0;padding:5px 9px;border-radius:6px;background:#f5f3f7;font-size:14px}
+.sobi-volume li[aria-current=true]{background:#fff0e5;box-shadow:inset 0 0 0 1px #f26921;font-weight:600}
 .sobi-detail-copy .sobi-spec-list dd{text-transform:none}
+.sobi-spec-list .sobi-dimension-order{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;line-height:1.4;margin-top:4px}
 .sobi-detail-copy .sobi-spec-list button{scroll-margin-block:110px}
 @media(min-width:850px){
   .sobi-detail-grid:has([data-axes]:not([data-axes=""])) {align-items:start}

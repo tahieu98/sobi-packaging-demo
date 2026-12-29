@@ -219,6 +219,9 @@
 .sobi-site .sobi-line-sku { grid-column: 1; color: #585064; font-size: 14px; }
 .sobi-site .sobi-quote-line label { min-width: 0; margin: 0; }
 .sobi-site .sobi-quote-line textarea { height: auto; min-height: 80px; }
+.sobi-site .sobi-quote-form .sobi-size-help,.sobi-site .sobi-quote-form .sobi-line-unit {display:block;margin-top:6px;color:#554961;font-size:13px;line-height:1.5;font-weight:400}
+.sobi-site .sobi-quote-form .sobi-line-unit{font-weight:600;color:#2d1947}
+.sobi-site .sobi-quote-form .sobi-size-help[hidden]{display:none}
 .sobi-site .sobi-quote-form textarea { resize: vertical; }
 @media (max-width: 600px) {
   .sobi-site .sobi-quote-form .sobi-quote-line { grid-template-columns: minmax(0,1fr); padding: 12px; }

@@ -105,11 +105,31 @@
     };
     const quantity = field('quantity', 'Số lượng (cái) *', 'Ví dụ 500');
     Object.assign(quantity, {type: 'number', min: 1, max: 10000000, step: 1, required: true, inputMode: 'numeric'});
-    const size = field('size', 'Cao × dày × ngang (nếu có)', '11 × 6 × 14,5 cm');
+    const size = field('size', 'Cao x Ngang x Hông (có thể tùy chỉnh)', 'Ví dụ 17 × 19 × 9 cm');
     size.maxLength = 80;
-    const note = field('note', 'Nhu cầu bổ sung (nếu có)', 'Ví dụ: In logo giữa hai mặt, dùng giấy kraft nâu.');
+    const note = field('note', 'Yêu cầu bổ sung (nếu có)', 'Ví dụ: In logo giữa hai mặt, dùng giấy kraft nâu.');
     note.maxLength = 1000;
     note.rows = 2;
+    const help = element('small','Nếu cần đặt thiết kế kích thước riêng. Anh/chị vui lòng nhập thông số kích thước mong muốn để Sobi tư vấn và báo giá chính xác.','sobi-size-help');
+    help.id = 'sobi-size-help-' + item.id;
+    size.setAttribute('aria-describedby',help.id);
+    note.parentElement.append(help);
+    if (item.rates?.price && Array.isArray(item.rates.tiers)) {
+      const unit = element('span','','sobi-line-unit');
+      unit.setAttribute('aria-live','polite');
+      const recalculate = () => {
+        const n = quantity.valueAsNumber;
+        const custom = size.value.trim() !== (item.originalSize || '');
+        const tier = item.rates.tiers.filter(t=>t && n >= t.min).pop();
+        const price = tier ? Number(tier.price).toLocaleString('vi-VN') + ' ₫' : item.rates.price;
+        unit.textContent = custom ? 'Kích thước riêng · Liên hệ báo giá' :
+          (!quantity.validity.valid || price === 'Liên hệ' ? '' : 'Đơn giá tham khảo · ' + price + '/cái');
+      };
+      quantity.parentElement.append(unit);
+      size.addEventListener('input',recalculate);
+      quantity.addEventListener('input',recalculate);
+      recalculate();
+    }
     return group;
   };
   function render() {
@@ -122,6 +142,8 @@
       single.querySelectorAll('input').forEach(input => { input.disabled = single.hidden; });
       form.querySelector('.sobi-quote-summary').hidden = single.hidden;
       selection.hidden = !items.length;
+      const helper = form.querySelector('.sobi-size-help[id$="size-help"]');
+      if (helper) helper.hidden = !!items.length;
       selection.querySelector('strong').textContent = 'Mẫu cần báo giá (' + items.length + ')';
       const images = selection.querySelector('[data-quote-images]')?.content;
       selection.querySelector('[data-quote-lines]').replaceChildren(...items.map(item => line(item, images)));
@@ -135,7 +157,7 @@
     const title = (card || button.closest('.sobi-detail-copy'))?.querySelector('h1,h2,h3');
     if (!title || !Number.isSafeInteger(id)) return;
     const selected = items.some(item => item.id === id);
-    if (selected && !card && button.closest('.sobi-detail-copy')?.querySelector('[data-sobi-models]')) {
+    if (selected && !card) {
       const previous = items.find(item => item.id === id);
       const backup = {...previous};
       setVariant(previous, button);
@@ -166,8 +188,14 @@
   });
   function setVariant(item, button) {
     item.sku = button.dataset.sku || '';
-    const variant = button.dataset.variant;
-    if (!variant) return;
+    const size = button.dataset.size || '';
+    const standard = /^\d+(?:[.,]\d+)?(?:\s*[x×*]\s*\d+(?:[.,]\d+)?){2}\s*(?:mm|cm|m)?$/iu.test(size) ? size : '';
+    if (standard !== item.originalSize || !item.size) item.size = standard;
+    item.originalSize = standard;
+    if (button.dataset.quantity) item.quantity = button.dataset.quantity;
+    item.rates = button.dataset.rates ? JSON.parse(button.dataset.rates) : null;
+    const variant = button.dataset.variant || '';
+    if (!variant && !item.variant) return;
     const note = item.note || '';
     const previous = item.variant && note.startsWith(item.variant + '\n') ? item.variant + '\n' : item.variant;
     const custom = previous && (note === previous || previous.endsWith('\n') && note.startsWith(previous))

@@ -15,6 +15,7 @@ import json, re, shutil, posixpath, datetime, hashlib, argparse
 
 parser = argparse.ArgumentParser(description=__doc__)
 export_mode = parser.add_mutually_exclusive_group()
+export_mode.add_argument('--sync-order-2', action='store_true', help='Refresh product sizes, card tags, archives and the two public quote forms.')
 export_mode.add_argument('--sync-order-91', action='store_true', help='Sync reviewed CSH and SM product pages, their groups and matrix assets.')
 export_mode.add_argument('--only', action='append', default=[], help='Export this route only; repeat for a batch. Preserve other page bodies and existing catalogue/blog data.')
 export_mode.add_argument('--contacts-only', action='store_true', help='Refresh shared contact blocks from the public WordPress homepage.')
@@ -35,7 +36,7 @@ selected_routes = set(args.only)
 OUT = Path(__file__).resolve().parents[1]
 SITE = 'http://sobi-packaging.test/'
 RUNTIME = Path('/Applications/XAMPP/sobi-packaging/website')
-if args.sync_order_91:
+if args.sync_order_91 or args.sync_order_2:
     RUNTIME = Path('G:/laragon/www/sobi-packaging')
 THEME = RUNTIME / 'wp-content/themes/sobi-flatsome/assets'
 MARKER = '__SOBI_ROOT__'
@@ -310,7 +311,7 @@ def install_assets(doc, path):
         catalogue_styles = ['assets/theme/product-category.css', 'assets/theme/catalog-pages.css', 'assets/theme/ux-layouts.css']
     if doc.select_one('.sobi-archive, .sobi-catalogue-facets'):
         catalogue_styles.append('assets/theme/category-archive.css')
-    if doc.select_one('[data-sobi-models]'):
+    if doc.select_one('[data-sobi-models], .sobi-model-price'):
         catalogue_styles.append('assets/theme/model-specs.css')
     if doc.select_one('.sobi-article-toc'):
         catalogue_styles.append('assets/theme/blog-toc.css')
@@ -323,7 +324,7 @@ def install_assets(doc, path):
         else:
             doc.head.append(link)
     scripts = list(SCRIPT_FILES)
-    if doc.select_one('[data-sobi-models]'):
+    if doc.select_one('[data-sobi-models], .sobi-model-price'):
         scripts.append('assets/theme/model-specs.js')
     if doc.select_one('.sobi-archive'):
         scripts.extend(['assets/js/category-archive.js', 'assets/theme/category-archive.js'])
@@ -839,9 +840,11 @@ def sync_catalogue():
             key = route(card.select_one('a')['href'])
             html = str(rewrite_tree(soup(str(card)), template=True))
             if route_manifest:
-                code = card.select_one('.sobi-product-code')
+                sku = card.select_one('[data-sku]')
+                badge = card.select_one('.sobi-product-code')
+                code = (sku.get('data-sku') if sku else '') or (badge.get_text(strip=True) if badge else '')
                 fresh_products[key] = {'route': key, 'title': card.select_one('h2,h3').get_text(' ', strip=True),
-                                       'code': code.get_text(strip=True) if code else '', 'html': html,
+                                       'code': code, 'html': html,
                                        'options': card.get('data-catalogue-options', '').split()}
             else:
                 for entry in data['products']:
@@ -1096,6 +1099,13 @@ def sync_order_91():
     manifest = json.loads(manifest_file.read_bytes())
     known.update(path.removesuffix('index.html') for path in manifest['pages'])
     known.update(products)
+    matrices = set(products)
+    if args.sync_order_2:
+        products = sorted(path for path in known if path.startswith('san-pham/') and path != 'san-pham/' and (OUT/path/'index.html').is_file() and b'sobi-product-detail' in (OUT/path/'index.html').read_bytes())
+        archives = [name.removesuffix('index.html') for name in manifest['pages'] if b'id="sobi-archive-results"' in (OUT/name).read_bytes()]
+        paths = ['','lien-he/','chinh-sach-dat-hang/','in-theo-yeu-cau/','san-pham/'] + products + archives
+        if len(products) != manifest['products'] or not archives:
+            raise ValueError('Review catalogue routes before exporting.')
     with ThreadPoolExecutor(3) as pool:
         sources = dict(zip(paths, pool.map(lambda p: soup(fetch_bytes(SITE+p)), paths)))
     data_file = OUT/'assets/js/data.js'
@@ -1113,12 +1123,13 @@ def sync_order_91():
     if set(cards) != {p['route'] for p in data['products']} | set(products):
         raise ValueError('Catalogue changed beyond the approved products. Review routes.')
     data['products'] = [{'route':key, 'title':card.select_one('h2,h3').get_text(strip=True),
-        'code':card.select_one('.sobi-product-code').get_text(strip=True) if card.select_one('.sobi-product-code') else '',
+        'code':card.select_one('[data-sku]').get('data-sku','') if card.select_one('[data-sku]') else '',
         'html':str(rewrite_tree(soup(str(card)),template=True)), 'options':card.get('data-catalogue-options','').split()}
         for key,card in cards.items()]
     template = OUT/'san-pham/demo-tui-kraft-day-rong-cho-do-mang-di/index.html'
     assets = ['assets/js/data.js','assets/css/base.css']
-    for name in ('catalog-pages.css','quote-list.js','model-specs.css','model-specs.js'):
+    assets.extend(['assets/js/category-archive.js','assets/js/demo.js'])
+    for name in ('catalog-pages.css','conversion.css','quote-list.js','model-specs.css','model-specs.js'):
         asset = 'assets/theme/'+name
         (OUT/asset).write_bytes(fetch_bytes(SITE+PUBLIC_THEME+name).replace(b'\r\n',b'\n'))
         assets.append(asset)
@@ -1126,7 +1137,26 @@ def sync_order_91():
         output = OUT/path/'index.html'
         doc = soup((template if path in products else output).read_bytes())
         main = source.select_one('main')
-        if path in products and not main.select_one('[data-sobi-models]'):
+        if args.sync_order_2 and path in ('','lien-he/'):
+            # Keep the reviewed static homepage (video, navigation, layout) and replace just the forms and cards.
+            static_quote_forms(source)
+            for existing in doc.select('.sobi-demo-form-note'):
+                existing.decompose()
+            for old,new in zip(doc.select('.sobi-quote-form'),source.select('.sobi-quote-form'),strict=True):
+                old.insert_before(new.find_previous_sibling(class_='sobi-demo-form-note').extract())
+                old.replace_with(rewrite_tree(new.extract(),path))
+            lookup = {**cards, **{route(card.select_one('.sobi-product-card-link')['href']):card for card in main.select('.sobi-product-card')}}
+            for old in doc.select('.sobi-product-card'):
+                key = route(urljoin(SITE+path,old.select_one('.sobi-product-card-link')['href'].removesuffix('index.html')))
+                if key not in lookup: raise ValueError('Unmatched card '+key)
+                old.replace_with(rewrite_tree(soup(str(lookup[key])),path).select_one('.sobi-product-card'))
+            html = render_static_html(doc)
+            if 'sobi-packaging.test' in html or 'sobi_nonce' in html:
+                raise ValueError('Unexpected local form data')
+            output.write_bytes(html.encode())
+            if path in search: search[path]['text'] = doc.main.get_text(' ',strip=True)[:25000]
+            continue
+        if path in matrices and not main.select_one('[data-sobi-models]'):
             raise ValueError('Expected a matrix on '+path)
         if path in archives:
             grid = main.select_one('#sobi-archive-results .sobi-product-grid')
@@ -1178,7 +1208,7 @@ def sync_order_91():
     manifest['pages'] = sorted(set(manifest['pages']) | {p+'index.html' for p in products})
     manifest['products'] = len(cards)
     manifest['media_files'] = sum(p.is_file() for p in (OUT/'assets/media').rglob('*'))
-    manifest['order_91'] = paths
+    manifest['order_2' if args.sync_order_2 else 'order_91'] = paths
     manifest_file.write_bytes((json.dumps(manifest,ensure_ascii=False,indent=2)+'\n').encode())
     for asset in assets:
         version = hashlib.sha256((OUT/asset).read_bytes()).hexdigest()[:12]
@@ -1192,7 +1222,7 @@ def sync_order_91():
 
 
 known = set()
-if args.sync_order_91:
+if args.sync_order_91 or args.sync_order_2:
     sync_order_91()
     raise SystemExit(0)
 if args.sync_banner:
@@ -1260,7 +1290,7 @@ for i,card in enumerate(product_cards):
     title=card.select_one('h2,h3').get_text(' ',strip=True)
     category=card.select_one('.sobi-card-category').get_text(' ',strip=True)
     group={'Túi cửa sổ':'tui-cua-so','Túi giấy kraft':'tui-giay-kraft','Túi Ivory':'tui-ivory'}.get(category,'')
-    products.append({'route':r,'title':title,'code':card.select_one('.sobi-product-code').get_text(strip=True),'category':group,'html':str(rewrite_tree(soup(str(card)),template=True))})
+    products.append({'route':r,'title':title,'code':card.select_one('[data-sku]').get('data-sku',''),'category':group,'html':str(rewrite_tree(soup(str(card)),template=True))})
 blogs=[]
 for card,category in blog_cards:
     anchor=card.select_one('h2 a');r=route(anchor['href']);post=post_by_route[r]
