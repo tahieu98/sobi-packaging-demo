@@ -1,5 +1,7 @@
 # Order 2 · Tiêu chuẩn bảng thông số và báo giá
 
+> [Order 4 · Ảnh theo lựa chọn và nhãn kích thước](16-order-4-gallery.md) cập nhật cách gán ảnh cho từng dòng và khoảng cách nhãn trên điện thoại, máy tính bảng và PC.
+
 ## Trang sản phẩm
 
 - Trong `.sobi-spec-list`, trường tự động có nhiều giá trị dùng nút. Trường văn bản cập nhật trực tiếp khi đổi tổ hợp. Trường ẩn không có hàng tương ứng trong HTML hoặc giá trị trong dữ liệu chọn mẫu. Giữ mã nội bộ ở CMS.

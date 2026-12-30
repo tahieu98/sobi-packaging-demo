@@ -10,9 +10,17 @@
 .sobi-volume ul li{margin:0;padding:5px 9px;border-radius:6px;background:#f5f3f7;font-size:14px}
 .sobi-volume li[aria-current=true]{background:#fff0e5;box-shadow:inset 0 0 0 1px #f26921;font-weight:600}
 .sobi-detail-copy .sobi-spec-list dd{text-transform:none}
-.sobi-spec-list .sobi-dimension-order{display:block;text-transform:none;letter-spacing:0;font-size:12px;font-weight:500;line-height:1.4;margin-top:4px}
+.sobi-detail-copy .sobi-spec-list:has(.sobi-dimension-order){container-type:inline-size}
+.sobi-detail-copy .sobi-spec-list:has(.sobi-dimension-order)>div{grid-template-columns:148px minmax(0,1fr);column-gap:18px}
+.sobi-spec-list .sobi-dimension-order{display:block;text-transform:none;letter-spacing:0;font-size:13px;font-weight:500;line-height:1.5;margin-top:4px;text-wrap:balance}
+@container (max-width:450px){
+  .sobi-detail-copy .sobi-spec-list:has(.sobi-dimension-order)>div{grid-template-columns:minmax(0,1fr);row-gap:14px}
+  .sobi-detail-copy .sobi-spec-list dt:has(.sobi-dimension-order){display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}
+  .sobi-spec-list .sobi-dimension-order{margin-top:0}
+}
 .sobi-detail-copy .sobi-spec-list button{scroll-margin-block:110px}
-@media(min-width:850px){
+/* The product grid stacks at 960px. A sticky photo would cover the next row. */
+@media(min-width:961px){
   .sobi-detail-grid:has([data-axes]:not([data-axes=""])) {align-items:start}
   .sobi-detail-grid:has([data-axes]:not([data-axes=""])) .sobi-detail-media{position:sticky;top:clamp(0px,100vh - min(48vw,630px) - 108px,96px)}
 }
@@ -36,7 +44,7 @@
 .sobi-detail-copy .sobi-options button[aria-pressed=true]{outline:2px solid #2d1947;outline-offset:2px}
 .sobi-detail-copy .sobi-options button:focus-visible{box-shadow:0 0 0 4px white,0 0 0 7px #075596}
 .sobi-detail-copy .sobi-model-current{font-size:14px;color:#2d1947;margin:12px 0 20px}
-@media(max-width:540px){.sobi-detail-copy .sobi-spec-list[data-sobi-models]>div{grid-template-columns:minmax(0,1fr);gap:10px}.sobi-detail-copy .sobi-options button{min-height:44px}}
+@media(max-width:540px){.sobi-detail-copy .sobi-spec-list[data-sobi-models]>div{grid-template-columns:minmax(0,1fr);gap:14px}.sobi-detail-copy .sobi-options button{min-height:44px}}
 
 .sobi-detail-grid .sobi-detail-copy,.sobi-detail-copy .sobi-spec-list :is(dd,dt){min-width:0;overflow-wrap:anywhere}
 .sobi-detail-copy .sobi-options button{max-width:100%;overflow-wrap:anywhere}

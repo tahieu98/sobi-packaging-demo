@@ -1,5 +1,7 @@
 # Bàn giao bản demo HTML Sobi
 
+> [Order 4 · Ảnh theo lựa chọn và nhãn kích thước](harness/16-order-4-gallery.md) cập nhật cách gán ảnh cho từng dòng và khoảng cách nhãn trên điện thoại, máy tính bảng và PC.
+
 > [Order 2 · Cấu hình cột, kích thước và báo giá](order-2-products.md) thay thế hướng dẫn trước đây về thứ tự các chiều, hiển thị CSH và bảng giá.
 
 **[Order 91 — Hộp CSH và túi SM](order-91.md)**. Bảng chọn theo thuộc tính, khóa tổ hợp không hợp lệ và đồng bộ biểu tượng phóng to trên 35 bài sản phẩm. Bản tĩnh lấy từ Laragon.

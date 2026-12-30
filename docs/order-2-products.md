@@ -1,5 +1,7 @@
 # Order 2 · Cột thông số, kích thước và đơn giá
 
+> [Order 4 · Ảnh theo lựa chọn và nhãn kích thước](harness/16-order-4-gallery.md) cập nhật cách gán ảnh cho từng dòng và khoảng cách nhãn trên điện thoại, máy tính bảng và PC.
+
 Phạm vi gồm WordPress trên Laragon và bản HTML dùng để xem thử. [Quy chuẩn hình ảnh và nghiệm thu](harness/15-order-2-products.md). Dữ liệu CMS không nằm trong kho Git. Bản tĩnh mô phỏng báo giá và không gửi thông tin khách.
 
 ## Quản trị sản phẩm

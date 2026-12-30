@@ -8,6 +8,20 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   const volume = box.querySelector('[data-volume]');
   const quantity = volume?.querySelector('input');
   const amount = box.querySelector('.sobi-model-price strong');
+  const thumbs = box.closest('.sobi-detail-grid')?.querySelectorAll('[data-gallery-thumb]');
+  const linkedGallery = thumbs?.length && models.some(model => model.photo);
+  function showPhoto(model) {
+    if (!linkedGallery) return;
+    const thumb = thumbs[(model.photo || 1) - 1];
+    if (!thumb) return;
+    // Use the same thumbnail handler as manual browsing, without moving focus or the page.
+    thumb.click();
+    const strip = thumb.parentElement;
+    const bounds = strip.getBoundingClientRect();
+    const rect = thumb.getBoundingClientRect();
+    if (rect.left < bounds.left + 4) strip.scrollLeft += rect.left - bounds.left - 4;
+    else if (rect.right > bounds.right - 4) strip.scrollLeft += rect.right - bounds.right + 4;
+  }
   let currentModel;
   function refreshPrice() {
     const qty = quantity?.valueAsNumber;
@@ -104,7 +118,9 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
   for (const group of groups) for (const option of group.options) {
     const {button} = option;
     button.addEventListener('click', () => {
-      if (!button.disabled && option.target != null) choose(option.target);
+      if (button.disabled || option.target == null) return;
+      choose(option.target);
+      showPhoto(currentModel);
     });
     button.addEventListener('pointerdown', event => {
       if (event.pointerType !== 'mouse' && !button.disabled) button.classList.add('is-touching');
