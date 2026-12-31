@@ -1,5 +1,7 @@
 # Phân biệt demo HTML và website production
 
+[Order 94 · Thử duyệt hồ sơ sản phẩm](order-94/index.html) · [Quy chuẩn và ảnh Publisher](harness/17-order-94.md). HTML, CSS và JS độc lập dùng dữ liệu mẫu, không gọi AI hay WordPress. Giữ nguyên cửa hàng.
+
 **[Order 91 — Hộp CSH và túi SM](order-91.md)**. Bảng chọn theo thuộc tính, khóa tổ hợp không hợp lệ và đồng bộ biểu tượng phóng to trên 35 bài sản phẩm. Bản tĩnh lấy từ Laragon.
 
 **[Giá theo mẫu và thông số tùy chỉnh](order-90/index.html)** · 25/12/2026. Chọn SM01 hoặc SM02 theo mã, kích thước hay định lượng. Giá minh họa tĩnh, không kết nối CMS. [Hướng dẫn WordPress](https://github.com/tahieu98/sobi-packaging/blob/main/docs/model-pricing.md).

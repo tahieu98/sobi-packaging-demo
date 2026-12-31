@@ -1,5 +1,7 @@
 # Bàn giao bản demo HTML Sobi
 
+[Order 94 · Thử duyệt hồ sơ sản phẩm](order-94/index.html) · [Quy chuẩn và ảnh Publisher](harness/17-order-94.md). HTML, CSS và JS độc lập dùng dữ liệu mẫu, không gọi AI hay WordPress. Giữ nguyên cửa hàng.
+
 > [Order 4 · Ảnh theo lựa chọn và nhãn kích thước](harness/16-order-4-gallery.md) cập nhật cách gán ảnh cho từng dòng và khoảng cách nhãn trên điện thoại, máy tính bảng và PC.
 
 > [Order 2 · Cấu hình cột, kích thước và báo giá](order-2-products.md) thay thế hướng dẫn trước đây về thứ tự các chiều, hiển thị CSH và bảng giá.

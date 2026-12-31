@@ -1,5 +1,7 @@
 # Sobi Packaging — demo HTML/CSS/JavaScript
 
+[Order 94 · Thử duyệt hồ sơ sản phẩm](docs/order-94/index.html) · [Quy chuẩn và ảnh Publisher](docs/harness/17-order-94.md). HTML, CSS và JS độc lập dùng dữ liệu mẫu, không gọi AI hay WordPress. Giữ nguyên cửa hàng.
+
 [Order 2 · Cấu hình sản phẩm, kích thước và báo giá](docs/order-2-products.md) · Xuất lại từ Laragon bằng lệnh `python tools/export_demo.py --sync-order-2`.
 
 **[Order 91 — Hộp CSH và túi SM](docs/order-91.md)**. Bảng chọn theo thuộc tính, khóa tổ hợp không hợp lệ và đồng bộ biểu tượng phóng to trên 35 bài sản phẩm. Bản tĩnh lấy từ Laragon.

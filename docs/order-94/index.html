@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Duyệt hồ sơ sản phẩm · Sobi Publisher</title>
+<link rel="stylesheet" href="demo.css">
+<script defer src="demo.js"></script>
+</head>
+<body>
+<header><div><b>S</b> Sobi Publisher <span>Demo 2.9.0</span></div></header>
+<main>
+<p class="tag">QUY TRÌNH 5 BƯỚC &nbsp; / &nbsp; SẢN PHẨM</p>
+<h1>Duyệt hồ sơ sản phẩm</h1>
+<p>Thử chọn dữ kiện cho một bài hộp giấy. Dữ liệu minh họa chỉ tồn tại trên trang này. Không gửi đến AI hay WordPress.</p>
+<div class="layout">
+<section>
+<h2>Yêu cầu biên tập</h2>
+<label for="guide">Hướng dẫn riêng cho sản phẩm này</label>
+<textarea rows="3" id="guide" maxlength="10000">Viết cho người chọn hộp quà. Giữ nguyên đơn vị đo. Tách từng tổ hợp thành một dòng.</textarea>
+<details><summary>7 trường trên website</summary><ul id="fields"></ul></details>
+<h2>Tổ hợp công khai</h2>
+<p>Chỉ các dòng chọn Dùng mới vào hồ sơ. Hãy kiểm tra đơn vị ở dòng P02 trước khi duyệt.</p>
+<div id="variants"></div>
+</section>
+<section>
+<h2>Dữ kiện cho AI</h2>
+<p id="state" role="status"></p>
+<h3>Hộp giấy có quai xách</h3>
+<ul id="facts"></ul>
+<h3>Hướng dẫn của bạn</h3>
+<p id="prompt"></p>
+<button id="approve">Xác nhận dữ liệu</button>
+<button class="secondary" id="reset">Làm lại</button>
+</section>
+</div>
+</main>
+</body>
+</html>
