@@ -19,3 +19,5 @@ transfer/access/
 private/
 !/docs/order-95-source-audit.md
 !/docs/order-95-source-audit.json
+
+!/docs/verification/order-95-static.json
