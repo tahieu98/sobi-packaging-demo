@@ -1,0 +1,12 @@
+{
+  "order": 95,
+  "date": "2027-01-01",
+  "sources": {
+    "laragon": {"path":"G:/laragon/www/sobi-packaging","sobi_core_files":52,"sobi_theme_files":115,"workspace_core_match":true,"workspace_theme_match":true},
+    "github_wordpress": {"path":"sobi-packaging-github","branch":"main","remote":"https://github.com/tahieu98/sobi-packaging"},
+    "demo_static": {"path":"sobi-packaging-demo","remote":"https://github.com/tahieu98/sobi-packaging-demo"},
+    "go_live_snapshot": {"path":"sobi-packaging-go-live/website","remote":"https://github.com/tahieu98/sobi-packaging-go-live.git","sobi_core_version":"1.8.1","child_theme_version":"1.0.0"}
+  },
+  "policy": {"database_sync":false,"credentials_sync":false,"uploads_sync":false,"automatic_production_deploy":false},
+  "decision": "Laragon/workspace is the canonical demo WordPress source. The go-live checkout is a production evidence snapshot and must remain versioned separately."
+}

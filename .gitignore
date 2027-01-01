@@ -17,3 +17,5 @@ secrets.json
 *.log
 transfer/access/
 private/
+!/docs/order-95-source-audit.md
+!/docs/order-95-source-audit.json
