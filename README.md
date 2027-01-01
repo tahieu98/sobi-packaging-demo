@@ -230,3 +230,5 @@ python tools/verify_static.py --port 4173 --video-source 'G:/laragon/www/sobi-pa
 [Mẫu tương tác Order 87](docs/order-87/index.html) · Mở trực tiếp trên nhánh order-87-local để thử đổi mã, kích thước và ảnh. Giữ riêng khỏi bộ xuất trang chính và GitHub Pages.
 
 **Order 95 · Nguồn chuẩn và ranh giới phát hành.** [Báo cáo audit](docs/order-95-source-audit.md). Bản này chỉ giữ HTML/CSS/JS và dữ liệu công khai.
+
+**Order 96.** [Option không tương thích theo tổ hợp](docs/order-96.md).

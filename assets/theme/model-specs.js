@@ -56,8 +56,11 @@ document.querySelectorAll('[data-sobi-models]').forEach(list => {
     for (const option of options) for (const i of option.ids) byRow[i] = option;
     return { field: node.dataset.field, label: node.getAttribute('aria-label'), options, byRow };
   });
-  const axes = (list.dataset.axes || '').split(',').map(key => groups.find(g => g.field === key)).filter(Boolean);
-  const matrix = !!list.dataset.axes;
+  const declaredAxes = (list.dataset.axes || '').split(',').map(key => groups.find(g => g.field === key)).filter(Boolean);
+  // Older model tables may omit an explicit axes list even though several fields form a valid combination matrix.
+  // Infer those fields from the rendered options so incompatible values are still visibly disabled.
+  const axes = declaredAxes.length ? declaredAxes : groups.filter(group => group.options.length > 1);
+  const matrix = !!list.dataset.axes || axes.length > 1;
   // A public code can select the equivalent axis, e.g. material or size.
   function priority(group) {
     if (group.field === 'code' && !axes.includes(group)) {

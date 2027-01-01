@@ -21,3 +21,5 @@ private/
 !/docs/order-95-source-audit.json
 
 !/docs/verification/order-95-static.json
+
+!/docs/order-96.md
